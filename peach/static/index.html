@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Peach — Tu identidad cinéfila, calculada</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   Peach — sistema de diseño
+   Concepto: la sala de proyección. Oscuridad violeta (no negro
+   neutro), luz de tungsteno del proyector como acento, y el
+   espacio latente (k=50) como capa matemática en violeta.
+   Firma visual: el "espectro latente" — la afinidad no es una
+   barra plana sino una señal de 24 factores que se ilumina.
+   ============================================================ */
+:root{
+  --noche:#120F1A;        /* sala oscura, negro violeta */
+  --telon:#1C1728;        /* superficie */
+  --telon2:#28203A;       /* superficie elevada */
+  --linea:rgba(240,234,220,.13);
+  --pantalla:#F0EADC;     /* plata de pantalla (texto) */
+  --dim:#A89FB8;          /* texto secundario */
+  --oro:#F5B841;          /* luz del proyector */
+  --oro-suave:rgba(245,184,65,.16);
+  --violeta:#8F7BF5;      /* espacio latente */
+  --violeta-suave:rgba(143,123,245,.14);
+  --rojo:#D8503F;         /* butaca / quitar */
+  --f-display:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --f-body:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"Spline Sans Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --radius:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--noche);color:var(--pantalla);
+  font-family:var(--f-body);font-size:16px;line-height:1.55;
+  min-height:100vh;overflow-x:hidden;
+}
+::selection{background:var(--oro);color:var(--noche)}
+
+/* ---- grano de película (textura global) ---- */
+.grain{position:fixed;inset:-50%;width:200%;height:200%;pointer-events:none;z-index:999;
+  opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 1.2s steps(4) infinite}
+@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-2%,1%)}50%{transform:translate(1%,-2%)}75%{transform:translate(-1%,2%)}100%{transform:translate(0,0)}}
+
+/* ---- haz del proyector (portada) ---- */
+.beam{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% -12%, rgba(245,184,65,.14), transparent 62%),
+    radial-gradient(ellipse 55% 40% at 82% 108%, rgba(143,123,245,.10), transparent 60%);
+  transition:opacity 1.6s ease}
+.beam.on{opacity:1}
+
+.wrap{position:relative;z-index:1;max-width:1060px;margin:0 auto;padding:0 22px}
+
+/* ---- cabecera fija: marquesina ---- */
+header{position:sticky;top:0;z-index:50;background:rgba(18,15,26,.82);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--linea)}
+.marquee{display:flex;align-items:center;justify-content:space-between;
+  max-width:1060px;margin:0 auto;padding:14px 22px}
+.logo{font-family:var(--f-display);font-size:24px;letter-spacing:.02em;cursor:pointer}
+.logo em{color:var(--oro);font-style:italic}
+/* progreso como fotogramas */
+.frames{display:flex;gap:6px}
+.frame{width:26px;height:16px;border:1px solid var(--linea);border-radius:3px;
+  position:relative;transition:all .35s ease}
+.frame::before,.frame::after{content:"";position:absolute;top:2px;bottom:2px;width:2px;
+  background:var(--linea);border-radius:1px}
+.frame::before{left:2px}.frame::after{right:2px}
+.frame.done{background:var(--oro-suave);border-color:var(--oro)}
+.frame.now{border-color:var(--oro);box-shadow:0 0 10px rgba(245,184,65,.45)}
+.demo-tag{font-family:var(--f-mono);font-size:11px;color:var(--violeta);
+  border:1px solid var(--violeta);border-radius:20px;padding:2px 10px;display:none}
+.demo-tag.on{display:inline-block}
+
+/* ---- escenas ---- */
+.scene{display:none;padding:56px 0 96px;animation:fadeUp .55s ease both}
+.scene.on{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---- portada ---- */
+.hero{min-height:calc(100vh - 60px);display:flex;flex-direction:column;
+  justify-content:center;padding:40px 0 80px}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--violeta);margin-bottom:22px}
+.eyebrow .dot{color:var(--oro)}
+h1{font-family:var(--f-display);font-weight:400;
+  font-size:clamp(44px,7.2vw,86px);line-height:1.02;letter-spacing:-.01em;
+  max-width:13ch}
+h1 em{font-style:italic;color:var(--oro)}
+.hero p.lede{margin-top:26px;max-width:52ch;color:var(--dim);font-size:17.5px}
+.hero-math{margin-top:18px;font-family:var(--f-mono);font-size:12.5px;color:var(--dim);
+  display:flex;gap:18px;flex-wrap:wrap}
+.hero-math span b{color:var(--violeta);font-weight:500}
+.enter-row{margin-top:40px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+input[type=text]{
+  background:var(--telon);border:1px solid var(--linea);border-radius:var(--radius);
+  color:var(--pantalla);font-family:var(--f-body);font-size:16px;
+  padding:15px 18px;min-width:min(300px,72vw);transition:border-color .2s}
+input[type=text]:focus{outline:none;border-color:var(--oro)}
+input[type=text]::placeholder{color:rgba(168,159,184,.6)}
+
+.btn{--bg:var(--oro);--fg:var(--noche);
+  display:inline-flex;align-items:center;gap:10px;border:none;cursor:pointer;
+  background:var(--bg);color:var(--fg);font-family:var(--f-body);font-weight:600;
+  font-size:15.5px;padding:15px 26px;border-radius:var(--radius);
+  transition:transform .18s ease,box-shadow .18s ease,opacity .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 26px rgba(245,184,65,.28)}
+.btn:active{transform:none}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.ghost{--bg:transparent;--fg:var(--pantalla);border:1px solid var(--linea)}
+.btn.ghost:hover{box-shadow:none;border-color:var(--oro);color:var(--oro)}
+.btn.violet{--bg:var(--violeta-suave);--fg:var(--violeta);border:1px solid var(--violeta)}
+.btn.violet:hover{box-shadow:0 8px 26px rgba(143,123,245,.22)}
+.btn:focus-visible,input:focus-visible,.chip:focus-visible,
+.mcard:focus-visible,.half:focus-visible,.sala:focus-visible,
+.quitar:focus-visible{outline:2px solid var(--oro);outline-offset:2px}
+
+/* ---- títulos de sección ---- */
+.sc-head{margin-bottom:34px;max-width:64ch}
+.sc-head .eyebrow{margin-bottom:12px}
+h2{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,4.4vw,46px);
+  line-height:1.08}
+h2 em{font-style:italic;color:var(--oro)}
+.sc-head p{margin-top:12px;color:var(--dim)}
+
+/* ---- elección de sala (modo) ---- */
+.salas{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
+.sala{position:relative;text-align:left;background:var(--telon);
+  border:1px solid var(--linea);border-radius:var(--radius);padding:26px 24px 24px;
+  cursor:pointer;color:var(--pantalla);font-family:var(--f-body);
+  transition:transform .22s ease,border-color .22s,background .22s;overflow:hidden}
+.sala:hover{transform:translateY(-4px);border-color:var(--oro);background:var(--telon2)}
+.sala .tag{font-family:var(--f-mono);font-size:11px;letter-spacing:.2em;color:var(--oro)}
+.sala h3{font-family:var(--f-display);font-weight:400;font-size:26px;margin:10px 0 8px}
+.sala p{color:var(--dim);font-size:14.5px}
+.sala .math{margin-top:16px;padding-top:14px;border-top:1px dashed var(--linea);
+  font-family:var(--f-mono);font-size:11.5px;color:var(--violeta)}
+.sala::after{content:"";position:absolute;top:0;right:0;width:90px;height:90px;
+  background:radial-gradient(circle at top right, var(--oro-suave), transparent 70%);
+  opacity:0;transition:opacity .25s}
+.sala:hover::after{opacity:1}
+
+/* ---- onboarding: cartelera ---- */
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;
+  flex-wrap:wrap;margin-bottom:20px}
+.counter{font-family:var(--f-mono);font-size:13px;color:var(--dim)}
+.counter b{color:var(--oro);font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.mcard{position:relative;text-align:left;background:var(--telon);
+  border:1px solid var(--linea);border-radius:12px;padding:16px 16px 14px;
+  cursor:pointer;color:var(--pantalla);font-family:var(--f-body);
+  transition:transform .18s,border-color .18s,background .18s;min-height:104px;
+  display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.mcard:hover{transform:translateY(-3px);border-color:rgba(245,184,65,.5)}
+.mcard.sel{border-color:var(--oro);background:linear-gradient(180deg,var(--oro-suave),var(--telon))}
+.mcard .t{font-weight:600;font-size:14.5px;line-height:1.32}
+.mcard .g{font-family:var(--f-mono);font-size:10.5px;color:var(--dim);
+  text-transform:uppercase;letter-spacing:.06em}
+.mcard .check{position:absolute;top:10px;right:10px;width:20px;height:20px;
+  border:1.5px solid var(--linea);border-radius:50%;display:grid;place-items:center;
+  font-size:11px;color:var(--noche);transition:all .18s}
+.mcard.sel .check{background:var(--oro);border-color:var(--oro)}
+.blockrow{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+
+/* ---- calificación (medias estrellas 0.5–5.0) ---- */
+.rate-list{display:flex;flex-direction:column;gap:10px}
+.rate-item{display:flex;align-items:center;justify-content:space-between;gap:16px;
+  flex-wrap:wrap;background:var(--telon);border:1px solid var(--linea);
+  border-radius:12px;padding:14px 18px}
+.rate-item .t{font-weight:600;font-size:15px;flex:1;min-width:180px}
+.rate-item .g{display:block;font-family:var(--f-mono);font-size:10.5px;color:var(--dim);
+  font-weight:400;margin-top:3px;letter-spacing:.05em;text-transform:uppercase}
+.stars{display:flex;align-items:center;gap:2px}
+.star{position:relative;width:26px;height:26px;display:inline-block}
+.star svg{position:absolute;inset:0;width:100%;height:100%;fill:none;
+  stroke:var(--dim);stroke-width:1.4}
+.star .fill{position:absolute;inset:0;overflow:hidden;width:0%}
+.star .fill svg{stroke:var(--oro);fill:var(--oro);width:26px;height:26px}
+.half{position:absolute;top:0;bottom:0;width:50%;cursor:pointer;border:none;
+  background:transparent;padding:0}
+.half.l{left:0}.half.r{right:0}
+.rate-val{font-family:var(--f-mono);font-size:13px;color:var(--oro);width:36px;
+  text-align:right}
+.quitar{border:none;background:transparent;color:var(--dim);cursor:pointer;
+  font-family:var(--f-mono);font-size:11.5px;letter-spacing:.06em;padding:4px}
+.quitar:hover{color:var(--rojo)}
+
+/* ---- géneros (tarjetas-póster con imagen) ---- */
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:13px}
+.gcard{background:none;border:none;padding:0;cursor:pointer;display:flex;
+  flex-direction:column;gap:8px;font-family:var(--f-body);align-items:stretch;
+  -webkit-tap-highlight-color:transparent}
+.gcard .poster{aspect-ratio:3/4;border-radius:12px;border:1px solid var(--linea);
+  background:
+    radial-gradient(circle at 50% 38%, rgba(245,184,65,.10), transparent 62%),
+    linear-gradient(160deg,var(--telon2),var(--telon));
+  display:flex;align-items:center;justify-content:center;position:relative;
+  overflow:hidden;transition:transform .18s,border-color .18s,box-shadow .18s;
+  color:var(--oro)}
+.gcard .poster svg{width:52%;height:52%;stroke-width:1.9}
+.gcard .lbl{font-size:12.5px;font-weight:500;color:var(--dim);text-align:center;
+  transition:color .18s}
+.gcard:hover .poster{border-color:var(--oro);transform:translateY(-3px);
+  box-shadow:0 12px 30px rgba(0,0,0,.42)}
+.gcard.sel .poster{border-color:var(--oro);color:var(--oro);
+  box-shadow:inset 0 0 0 2px var(--oro),0 10px 28px rgba(245,184,65,.22)}
+.gcard.sel .lbl{color:var(--pantalla);font-weight:600}
+.gcard .check{position:absolute;top:6px;right:6px;width:21px;height:21px;
+  border-radius:50%;background:var(--oro);color:var(--noche);display:none;
+  align-items:center;justify-content:center;font-size:12px;font-weight:800}
+.gcard.sel .check{display:flex}
+.gcard:disabled{opacity:.34;cursor:not-allowed}
+.gcard:disabled .poster{transform:none;border-color:var(--linea);box-shadow:none;
+  color:var(--dim)}
+@media (prefers-reduced-motion:reduce){.gcard:hover .poster{transform:none}}
+
+/* ---- revelado ---- */
+.revealing{min-height:60vh;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;gap:26px}
+.reel{width:92px;height:92px;border-radius:50%;border:2px solid var(--oro);
+  position:relative;animation:spin 2.2s linear infinite;
+  box-shadow:0 0 40px rgba(245,184,65,.25)}
+.reel::before{content:"";position:absolute;inset:32px;border-radius:50%;
+  border:2px solid var(--oro)}
+.reel i{position:absolute;width:14px;height:14px;border-radius:50%;
+  background:var(--noche);border:2px solid var(--oro);top:50%;left:50%;
+  margin:-9px 0 0 -9px;transform:rotate(var(--a)) translateY(-30px)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.revealing .step{font-family:var(--f-mono);font-size:13px;color:var(--dim);min-height:20px}
+
+/* ---- carnet cinéfilo (ticket) ---- */
+.carnet{position:relative;background:linear-gradient(135deg,var(--telon2),var(--telon) 55%);
+  border:1px solid rgba(245,184,65,.4);border-radius:18px;overflow:hidden;
+  padding:34px 38px;margin-bottom:16px;
+  box-shadow:0 18px 60px rgba(0,0,0,.5),inset 0 0 80px rgba(143,123,245,.05)}
+.carnet::before{content:"";position:absolute;top:0;bottom:0;left:0;width:26px;
+  background:radial-gradient(circle 5px at 13px 12px, var(--noche) 98%, transparent) ,
+             linear-gradient(var(--oro),var(--oro));
+  background-size:26px 28px,100% 100%;background-repeat:repeat-y,no-repeat;opacity:.92}
+.carnet-inner{margin-left:26px}
+.carnet .who{font-family:var(--f-mono);font-size:12px;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--dim)}
+.carnet .who b{color:var(--pantalla);font-weight:500}
+.carnet h3{font-family:var(--f-display);font-weight:400;font-style:italic;
+  font-size:clamp(30px,4.6vw,48px);color:var(--oro);margin:8px 0 12px;line-height:1.05}
+.carnet .desc{max-width:58ch;color:var(--pantalla);opacity:.9}
+.carnet .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.stamp{font-family:var(--f-mono);font-size:11.5px;padding:5px 12px;border-radius:20px;
+  border:1px solid var(--violeta);color:var(--violeta)}
+.stamp.g{border-color:var(--oro);color:var(--oro)}
+.carnet .serial{position:absolute;right:20px;bottom:14px;font-family:var(--f-mono);
+  font-size:10.5px;color:var(--dim);letter-spacing:.14em}
+.carnet-actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:44px}
+
+/* ---- recomendaciones ---- */
+.rollo-head{display:flex;align-items:baseline;justify-content:space-between;
+  gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.rollo-head .n{font-family:var(--f-mono);font-size:12.5px;color:var(--dim)}
+.rollo-head .n b{color:var(--oro);font-weight:500}
+.recs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.rec{background:var(--telon);border:1px solid var(--linea);border-radius:var(--radius);
+  padding:20px 20px 18px;display:flex;flex-direction:column;gap:12px;
+  animation:fadeUp .5s ease both;animation-delay:calc(var(--i)*55ms);
+  transition:transform .2s,border-color .2s}
+.rec:hover{transform:translateY(-3px);border-color:rgba(143,123,245,.55)}
+.rec .top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.rec .rank{font-family:var(--f-mono);font-size:11px;color:var(--dim)}
+.rec h4{font-family:var(--f-body);font-weight:700;font-size:16.5px;line-height:1.3}
+.rec .g{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--dim)}
+/* espectro latente: la firma */
+.spec{margin-top:2px}
+.spec .lbl{display:flex;justify-content:space-between;align-items:baseline;
+  font-family:var(--f-mono);font-size:11px;color:var(--dim);margin-bottom:6px}
+.spec .pct{font-size:15px;color:var(--oro);font-weight:500}
+.specbars{display:flex;align-items:flex-end;gap:2.5px;height:34px}
+.specbars i{flex:1;border-radius:1.5px;background:rgba(240,234,220,.10);
+  height:calc(var(--h)*1%);transition:background .3s ease,box-shadow .3s ease}
+.rec.lit .specbars i.on{background:var(--oro);box-shadow:0 0 7px rgba(245,184,65,.5)}
+.rec .stats{display:flex;gap:16px;font-family:var(--f-mono);font-size:12px;
+  color:var(--dim);border-top:1px dashed var(--linea);padding-top:12px}
+.rec .stats b{color:var(--pantalla);font-weight:500}
+.rollo-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px;align-items:center}
+.rollo-note{font-family:var(--f-mono);font-size:12px;color:var(--dim);flex-basis:100%}
+.fin{margin-top:26px;padding:22px 26px;border:1px dashed var(--oro);
+  border-radius:var(--radius);background:var(--oro-suave);display:none}
+.fin.on{display:block;animation:fadeUp .4s ease}
+.fin p{color:var(--pantalla)}
+.fin .btnrow{margin-top:14px;display:flex;gap:12px;flex-wrap:wrap}
+
+footer{border-top:1px solid var(--linea);padding:26px 0 40px;margin-top:20px}
+footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  font-family:var(--f-mono);font-size:11.5px;color:var(--dim)}
+footer b{color:var(--violeta);font-weight:500}
+
+.err{display:none;margin:14px 0 0;padding:12px 16px;border:1px solid var(--rojo);
+  border-radius:10px;color:var(--pantalla);background:rgba(216,80,63,.12);font-size:14px}
+.err.on{display:block}
+
+@media (max-width:640px){
+  .carnet{padding:26px 22px 30px}
+  .carnet::before{width:18px;background-size:18px 24px,100% 100%}
+  .carnet-inner{margin-left:16px}
+  .frames{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .grain{display:none}
+}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="beam" id="beam" aria-hidden="true"></div>
+
+<header>
+  <div class="marquee">
+    <div class="logo" onclick="restart()" role="button" tabindex="0"
+         onkeydown="if(event.key==='Enter')restart()"><em>Peach</em></div>
+    <span class="demo-tag" id="demoTag">modo demo · datos mock</span>
+    <div class="frames" id="frames" aria-label="Progreso">
+      <div class="frame" data-s="0"></div><div class="frame" data-s="1"></div>
+      <div class="frame" data-s="2"></div><div class="frame" data-s="3"></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ══════════ ESCENA 0 · PORTADA ══════════ -->
+<section class="scene hero" id="sc-portada">
+  <div class="eyebrow">Sistema de recomendación <span class="dot">·</span> MovieLens 32M</div>
+  <h1>Tu identidad cinéfila, <em>calculada.</em></h1>
+  <p class="lede">32 millones de calificaciones, comprimidas por descomposición en
+  valores singulares en un espacio de 50 dimensiones. Califica unas cuantas películas
+  y proyectamos tu lugar en él — junto con lo que deberías ver esta noche.</p>
+  <div class="hero-math">
+    <span><b>R ≈ U·Σ·Vᵀ</b> &nbsp;SVD truncada</span>
+    <span><b>min ‖Q·p − r‖² + λ‖p‖²</b> &nbsp;tu perfil</span>
+    <span><b>scores = Q·p</b> &nbsp;el ranking</span>
+  </div>
+  <div class="enter-row">
+    <input type="text" id="userName" placeholder="¿Cómo te llamas?" maxlength="30"
+           autocomplete="off" onkeydown="if(event.key==='Enter')enterCinema()">
+    <button class="btn" onclick="enterCinema()">Entrar a la sala →</button>
+  </div>
+  <div class="err" id="errName">Escribe tu nombre para entrar.</div>
+</section>
+
+<!-- ══════════ ESCENA 1 · ELEGIR SALA (MODO) ══════════ -->
+<section class="scene" id="sc-modo">
+  <div class="sc-head">
+    <div class="eyebrow">Función de esta noche</div>
+    <h2>Elige tu <em>sala</em>, <span id="modoName"></span></h2>
+    <p>Tres formas de arrancar en frío. Cada una alimenta el modelo de manera distinta.</p>
+  </div>
+  <div class="salas">
+    <button class="sala" onclick="chooseMode('svd')">
+      <span class="tag">SALA A</span>
+      <h3>Lo que ya vi</h3>
+      <p>Marca películas populares que conoces y califícalas de 0.5 a 5.0.
+      Con eso resolvemos tu vector latente y el ranking es tuyo de verdad.</p>
+      <span class="math">ridge · λ = 0.1 · afinidad relativa 0–100%</span>
+    </button>
+    <button class="sala" onclick="chooseMode('genres')">
+      <span class="tag">SALA B</span>
+      <h3>Mis géneros</h3>
+      <p>Elige hasta 5 géneros y te mostramos lo mejor valorado dentro de ellos.
+      Sin álgebra: puro consenso del público.</p>
+      <span class="math">top por avg_rating y n_ratings</span>
+    </button>
+    <button class="sala" onclick="chooseMode('global')">
+      <span class="tag">SALA C</span>
+      <h3>Sorpréndeme</h3>
+      <p>Cero preguntas. La cartelera global: lo más visto y mejor puntuado
+      del catálogo completo.</p>
+      <span class="math">score = 0.7·pop + 0.3·rating</span>
+    </button>
+  </div>
+</section>
+
+<!-- ══════════ ESCENA 2A · SELECCIONAR VISTAS ══════════ -->
+<section class="scene" id="sc-vistas">
+  <div class="sc-head">
+    <div class="eyebrow">Sala A · paso 1 de 3</div>
+    <h2>¿Cuáles has <em>visto</em>?</h2>
+    <p>Cartelera de populares en bloques de 10, barajada para ti. Marca al menos 3 —
+    entre más marques, mejor te leemos.</p>
+  </div>
+  <div class="toolbar">
+    <span class="counter">Seleccionadas: <b id="selCount">0</b> · mínimo 3</span>
+    <span class="counter" id="blockInfo"></span>
+  </div>
+  <div class="grid" id="movieGrid"></div>
+  <div class="blockrow">
+    <button class="btn ghost" id="btnMore" onclick="loadBlock()">Otro bloque de 10 ↻</button>
+    <button class="btn" id="btnToRate" onclick="goRate()" disabled>Calificar seleccionadas →</button>
+  </div>
+</section>
+
+<!-- ══════════ ESCENA 2B · CALIFICAR ══════════ -->
+<section class="scene" id="sc-calificar">
+  <div class="sc-head">
+    <div class="eyebrow">Sala A · paso 2 de 3</div>
+    <h2>Ponles <em>nota</em></h2>
+    <p>De 0.5 a 5.0, con medias estrellas. Estas calificaciones son el vector
+    r del problema de mínimos cuadrados.</p>
+  </div>
+  <div class="rate-list" id="rateList"></div>
+  <div class="blockrow">
+    <button class="btn ghost" onclick="show('sc-vistas',1)">← Volver a la cartelera</button>
+    <button class="btn" id="btnToGenres" onclick="show('sc-generos',1)" disabled>Continuar →</button>
+  </div>
+  <div class="err" id="errRate">Califica todas las películas seleccionadas para continuar.</div>
+</section>
+
+<!-- ══════════ ESCENA 2C · GÉNEROS ══════════ -->
+<section class="scene" id="sc-generos">
+  <div class="sc-head">
+    <div class="eyebrow" id="genEyebrow">Sala A · paso 3 de 3</div>
+    <h2>Tus <em>géneros</em></h2>
+    <p id="genLede">Hasta 5. Definen tu identidad cinéfila — la capa explicativa
+    sobre el resultado matemático.</p>
+  </div>
+  <div class="toolbar"><span class="counter">Elegidos: <b id="genCount">0</b> / 5</span></div>
+  <div class="chips" id="genreChips"></div>
+  <div class="blockrow">
+    <button class="btn" id="btnProject" onclick="project()">Proyectar recomendaciones ▸</button>
+    <button class="btn ghost" id="btnSkipGenres" onclick="project()">Saltar este paso</button>
+  </div>
+  <div class="err" id="errGen">Elige al menos un género para continuar.</div>
+</section>
+
+<!-- ══════════ ESCENA 3 · REVELANDO ══════════ -->
+<section class="scene" id="sc-revelando">
+  <div class="revealing">
+    <div class="reel" aria-hidden="true">
+      <i style="--a:0deg"></i><i style="--a:72deg"></i><i style="--a:144deg"></i>
+      <i style="--a:216deg"></i><i style="--a:288deg"></i>
+    </div>
+    <h2>Revelando tu <em>fotograma</em></h2>
+    <div class="step" id="revealStep">Cargando la matriz latente Q…</div>
+  </div>
+</section>
+
+<!-- ══════════ ESCENA 4 · RESULTADO ══════════ -->
+<section class="scene" id="sc-resultado">
+  <div class="sc-head">
+    <div class="eyebrow">Resultado de la función</div>
+    <h2>Tu <em>carnet</em> de cinéfilo</h2>
+  </div>
+
+  <div class="carnet" id="carnet">
+    <div class="carnet-inner">
+      <div class="who">Carnet de proyección · <b id="cName"></b></div>
+      <h3 id="cIdentity"></h3>
+      <p class="desc" id="cDesc"></p>
+      <div class="row" id="cGenres"></div>
+      <div class="row" id="cTags"></div>
+    </div>
+    <div class="serial" id="cSerial"></div>
+  </div>
+  <div class="carnet-actions">
+    <button class="btn violet" onclick="downloadCarnet()">Descargar carnet ⭳</button>
+    <button class="btn ghost" onclick="restart()">Nueva función ↺</button>
+  </div>
+
+  <div class="rollo-head">
+    <h2 style="font-size:clamp(26px,3.6vw,36px)">Recomendado <em>para ti</em></h2>
+    <span class="n">Rollo <b id="rolloNum">1</b> de <b id="rolloMax">3</b> ·
+      <span id="rolloMode"></span></span>
+  </div>
+  <div class="recs" id="recGrid"></div>
+  <div class="rollo-actions" id="rolloActions">
+    <button class="btn ghost" id="btnNextRoll" onclick="nextRoll()">No me convencen — siguiente rollo ▸</button>
+    <button class="btn" onclick="acceptRoll()">¡Me gustan estas! ✓</button>
+    <span class="rollo-note">Avanzar de rollo no recalcula el modelo: recorre el
+    ranking ya generado, como en la sesión interactiva original.</span>
+  </div>
+  <div class="fin" id="finBox">
+    <p><b>Perfecto.</b> Nos quedamos con este rollo. Que disfrutes la función — y si
+    quieres otra lectura de tus gustos, la sala queda abierta.</p>
+    <div class="btnrow">
+      <button class="btn" onclick="restart()">Empezar de nuevo ↺</button>
+      <button class="btn ghost" onclick="reopenRolls()">Seguir explorando rollos</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Peach — proyecto de Álgebra Lineal Aplicada</span>
+    <span><b>SVD truncada k=50</b> · ridge λ=0.1 · MovieLens 32M</span>
+  </div>
+</footer>
+<script>
+/* ============================================================
+   Peach — lógica de la interfaz
+   La app habla con el backend FastAPI (/api/...). Si no hay
+   backend (p. ej. abriste el archivo suelto), entra en MODO
+   DEMO: un catálogo mock embebido y el mismo ridge resuelto
+   en el navegador. La experiencia es idéntica.
+   ============================================================ */
+
+/* ---------- estado ---------- */
+const S = {
+  name:"", mode:null, seed:Math.floor(Math.random()*1e9),
+  offset:0, selected:new Map(),      // movieId -> movie
+  ratings:new Map(),                  // movieId -> 0.5..5.0
+  genres:[], allGenres:[],
+  result:null, roll:0, PAGE:10, MAXROLLS:3,
+  demo:false,
+};
+
+/* ---------- capa API con fallback demo ---------- */
+const API = {
+  async config(){
+    try{
+      const r = await fetch("/api/config"); if(!r.ok) throw 0;
+      return await r.json();
+    }catch(e){ S.demo = true; return Demo.config(); }
+  },
+  async onboarding(offset){
+    if(S.demo) return Demo.onboarding(offset);
+    const r = await fetch(`/api/onboarding/movies?offset=${offset}&limit=10&seed=${S.seed}`);
+    return await r.json();
+  },
+  async recommend(body){
+    if(S.demo) return Demo.recommend(body);
+    const r = await fetch("/api/recommend",{method:"POST",
+      headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    if(!r.ok) throw new Error((await r.json()).detail || "Error del servidor");
+    return await r.json();
+  },
+};
+
+/* ---------- MODO DEMO (sin backend) ---------- */
+const Demo = (()=>{
+  const GEN=["Action","Adventure","Animation","Children","Comedy","Crime","Documentary",
+    "Drama","Fantasy","Film-Noir","Horror","Musical","Mystery","Romance","Sci-Fi",
+    "Thriller","War","Western"];
+  const CAT=[ // [title, genres, n_ratings, avg]
+    ["The Shawshank Redemption (1994)","Crime|Drama",102929,4.4],
+    ["The Godfather (1972)","Crime|Drama",66440,4.3],
+    ["Pulp Fiction (1994)","Comedy|Crime|Drama|Thriller",98409,4.2],
+    ["The Dark Knight (2008)","Action|Crime|Drama|Thriller",68392,4.2],
+    ["Fight Club (1999)","Action|Crime|Drama|Thriller",72998,4.2],
+    ["Forrest Gump (1994)","Comedy|Drama|Romance|War",100296,4.0],
+    ["Inception (2010)","Action|Crime|Drama|Mystery|Sci-Fi|Thriller",64144,4.2],
+    ["The Matrix (1999)","Action|Sci-Fi|Thriller",92093,4.2],
+    ["Interstellar (2014)","Sci-Fi|Adventure|Drama",45210,4.1],
+    ["Blade Runner (1982)","Action|Sci-Fi|Thriller",35786,4.1],
+    ["Arrival (2016)","Sci-Fi",18290,4.0],
+    ["2001: A Space Odyssey (1968)","Adventure|Drama|Sci-Fi",33264,3.9],
+    ["Alien (1979)","Horror|Sci-Fi",40684,4.0],
+    ["Star Wars: Episode IV - A New Hope (1977)","Action|Adventure|Sci-Fi",81815,4.1],
+    ["Back to the Future (1985)","Adventure|Comedy|Sci-Fi",71379,4.0],
+    ["Terminator 2: Judgment Day (1991)","Action|Sci-Fi",60411,3.9],
+    ["Jurassic Park (1993)","Action|Adventure|Sci-Fi|Thriller",79672,3.7],
+    ["The Silence of the Lambs (1991)","Crime|Horror|Thriller",87899,4.1],
+    ["Se7en (1995)","Mystery|Thriller",79308,4.1],
+    ["The Usual Suspects (1995)","Crime|Mystery|Thriller",62180,4.2],
+    ["Memento (2000)","Mystery|Thriller",49135,4.1],
+    ["Shutter Island (2010)","Drama|Mystery|Thriller",27469,3.9],
+    ["The Prestige (2006)","Drama|Mystery|Sci-Fi|Thriller",33249,4.1],
+    ["Knives Out (2019)","Comedy|Crime|Mystery",11342,3.9],
+    ["Goodfellas (1990)","Crime|Drama",55954,4.2],
+    ["The Departed (2006)","Crime|Drama|Thriller",39286,4.1],
+    ["L.A. Confidential (1997)","Crime|Film-Noir|Mystery|Thriller",41326,4.1],
+    ["Casablanca (1942)","Drama|Film-Noir|Romance",31095,4.2],
+    ["Schindler's List (1993)","Drama|War",71516,4.2],
+    ["Saving Private Ryan (1998)","Action|Drama|War",63889,4.1],
+    ["La La Land (2016)","Comedy|Drama|Musical|Romance",16473,3.8],
+    ["Whiplash (2014)","Drama|Musical",20263,4.2],
+    ["Singin' in the Rain (1952)","Comedy|Musical|Romance",21260,4.0],
+    ["Amélie (2001)","Comedy|Romance",45201,4.1],
+    ["Eternal Sunshine of the Spotless Mind (2004)","Drama|Romance|Sci-Fi",39519,4.1],
+    ["Her (2013)","Drama|Romance|Sci-Fi",17389,3.9],
+    ["The Grand Budapest Hotel (2014)","Comedy|Drama",24824,3.9],
+    ["The Big Lebowski (1998)","Comedy|Crime",46691,3.9],
+    ["Monty Python and the Holy Grail (1975)","Adventure|Comedy|Fantasy",55465,4.1],
+    ["Groundhog Day (1993)","Comedy|Fantasy|Romance",51946,3.9],
+    ["Toy Story (1995)","Adventure|Animation|Children|Comedy|Fantasy",90646,3.9],
+    ["Up (2009)","Adventure|Animation|Children|Drama",31766,4.0],
+    ["WALL·E (2008)","Adventure|Animation|Children|Romance|Sci-Fi",34467,4.0],
+    ["Spirited Away (2001)","Adventure|Animation|Fantasy",33948,4.2],
+    ["Princess Mononoke (1997)","Action|Adventure|Animation|Drama|Fantasy",22135,4.2],
+    ["The Lion King (1994)","Adventure|Animation|Children|Drama|Musical",63796,3.8],
+    ["The Lord of the Rings: The Fellowship of the Ring (2001)","Adventure|Fantasy",78939,4.1],
+    ["Pan's Labyrinth (2006)","Drama|Fantasy|Thriller",26543,4.0],
+    ["The Princess Bride (1987)","Action|Adventure|Comedy|Fantasy|Romance",54534,4.1],
+    ["Gladiator (2000)","Action|Adventure|Drama",59631,4.0],
+    ["Mad Max: Fury Road (2015)","Action|Adventure|Sci-Fi|Thriller",22346,3.9],
+    ["Die Hard (1988)","Action|Crime|Thriller",51949,3.9],
+    ["Raiders of the Lost Ark (1981)","Action|Adventure",63505,4.1],
+    ["Kill Bill: Vol. 1 (2003)","Action|Crime|Thriller",42449,3.9],
+    ["The Shining (1980)","Horror",45934,4.0],
+    ["Get Out (2017)","Horror|Mystery|Thriller",14883,3.9],
+    ["Psycho (1960)","Crime|Horror",32063,4.1],
+    ["The Sixth Sense (1999)","Drama|Horror|Mystery",60174,3.9],
+    ["Free Solo (2018)","Documentary",3820,4.1],
+    ["Bowling for Columbine (2002)","Documentary",24894,3.8],
+    ["The Good, the Bad and the Ugly (1966)","Action|Adventure|Western",26907,4.2],
+    ["Django Unchained (2012)","Action|Drama|Western",28421,4.0],
+    ["The Truman Show (1998)","Comedy|Drama|Sci-Fi",52354,3.9],
+    ["Good Will Hunting (1997)","Drama|Romance",51852,4.0],
+    ["Parasite (2019)","Comedy|Drama",12946,4.2],
+    ["12 Angry Men (1957)","Drama",22132,4.3],
+    ["One Flew Over the Cuckoo's Nest (1975)","Drama",52832,4.2],
+    ["Titanic (1997)","Drama|Romance",62416,3.4],
+  ];
+  const TAGR={ "Sci-Fi":["dystopia","space","future","thought-provoking"],
+    "Thriller":["mystery","twist ending","suspense"],
+    "Drama":["emotional","thought-provoking","based on a true story"],
+    "Comedy":["funny","quirky"],"Horror":["atmospheric","creepy"],
+    "Romance":["romance","bittersweet"],"Crime":["dark","morally ambiguous"],
+    "Animation":["visually appealing","imaginative"],
+    "Documentary":["informative","real events"],
+    "Action":["action packed","adrenaline"] };
+  // PRNG determinista
+  function rng(seed){ let a=seed>>>0; return ()=>{ a|=0; a=(a+0x6D2B79F5)|0;
+    let t=Math.imul(a^(a>>>15),1|a); t=(t+Math.imul(t^(t>>>7),61|t))^t;
+    return ((t^(t>>>14))>>>0)/4294967296; }; }
+  const K=12, r0=rng(50);
+  const gdir=GEN.map(()=>{ const v=Array.from({length:K},()=>r0()*2-1);
+    const n=Math.hypot(...v); return v.map(x=>x/n); });
+  const movies=CAT.map((c,i)=>({movieId:i+1,title:c[0],genres:c[1],
+    n_ratings:c[2],avg_rating:c[3]}));
+  const Q=movies.map((m,i)=>{
+    const gs=m.genres.split("|").filter(g=>GEN.includes(g));
+    let v=Array(K).fill(0);
+    gs.forEach(g=>{const d=gdir[GEN.indexOf(g)]; v=v.map((x,j)=>x+d[j]);});
+    const n=Math.hypot(...v)||1;
+    const mag=0.6*Math.log1p(m.n_ratings)/Math.log1p(105000)+0.4*m.avg_rating/5;
+    const rr=rng(i+7);
+    return v.map(x=>x/n*mag*3+(rr()*2-1)*0.05);
+  });
+  function solve(A,b){ // eliminación gaussiana con pivoteo parcial
+    const n=b.length, M=A.map((row,i)=>[...row,b[i]]);
+    for(let c=0;c<n;c++){
+      let p=c; for(let r=c+1;r<n;r++) if(Math.abs(M[r][c])>Math.abs(M[p][c])) p=r;
+      [M[c],M[p]]=[M[p],M[c]];
+      for(let r=c+1;r<n;r++){ const f=M[r][c]/M[c][c];
+        for(let j=c;j<=n;j++) M[r][j]-=f*M[c][j]; }
+    }
+    const x=Array(n).fill(0);
+    for(let r=n-1;r>=0;r--){ let s=M[r][n];
+      for(let j=r+1;j<n;j++) s-=M[r][j]*x[j]; x[r]=s/M[r][r]; }
+    return x;
+  }
+  function ridge(ratings,lam){
+    const ids=[...ratings.keys()].filter(id=>id>=1&&id<=movies.length);
+    if(!ids.length) return null;
+    const Qu=ids.map(id=>Q[id-1]), r=ids.map(id=>ratings.get(id));
+    const A=Array.from({length:K},(_,i)=>Array.from({length:K},(_,j)=>{
+      let s=0; for(let m=0;m<Qu.length;m++) s+=Qu[m][i]*Qu[m][j];
+      return s+(i===j?lam:0); }));
+    const b=Array.from({length:K},(_,i)=>{
+      let s=0; for(let m=0;m<Qu.length;m++) s+=Qu[m][i]*r[m]; return s; });
+    return solve(A,b);
+  }
+  const ARCH=[
+    [(g,t)=>g.has("Sci-Fi")&&["dystopia","space","future","thought-provoking"].some(x=>t.has(x)),
+      "Explorador de Mundos Futuristas","Te atraen las historias de ciencia ficción, futuros posibles, tecnología, mundos alternativos y películas que dejan pensando."],
+    [(g,t)=>g.has("Thriller")&&["mystery","twist ending","suspense"].some(x=>t.has(x)),
+      "Detective de Tramas Oscuras","Te gustan las historias tensas, misteriosas y con giros inesperados. Disfrutas descubrir qué hay detrás de cada escena."],
+    [(g,t)=>g.has("Drama")&&["emotional","thought-provoking","based on a true story"].some(x=>t.has(x)),
+      "Analista Emocional","Conectas con historias humanas, profundas y emocionales. Te interesan las películas que exploran conflictos internos y decisiones difíciles."],
+    [(g)=>g.has("Action")||g.has("Adventure"),
+      "Fan de la Adrenalina","Prefieres películas dinámicas, intensas y llenas de movimiento. Te gustan las historias con riesgo, aventura y energía."],
+    [(g)=>g.has("Comedy"),
+      "Buscador de Risas","Te gustan las películas ligeras, divertidas y entretenidas. Para ti el cine también es una forma de pasarla bien y desconectarte."],
+    [(g)=>g.has("Animation")||g.has("Children"),
+      "Soñador Animado","Disfrutas mundos creativos, personajes expresivos e historias imaginativas. Tienes afinidad por películas visuales, emotivas y accesibles."],
+    [(g)=>g.has("Romance"),
+      "Romántico de Pantalla","Te interesan las historias centradas en vínculos, emociones y relaciones. Sueles conectar con películas sensibles y personales."],
+    [(g)=>g.has("Horror"),
+      "Cinéfilo de lo Oscuro","Te atraen las películas inquietantes, intensas y atmosféricas. Disfrutas el suspenso, el miedo y las historias incómodas."],
+    [(g)=>g.has("Crime")||g.has("Film-Noir"),
+      "Investigador del Lado Oculto","Te llaman la atención las historias de crimen, secretos, dilemas morales y personajes ambiguos."],
+    [(g)=>g.has("Documentary"),
+      "Curioso de la Realidad","Te interesa aprender del mundo real a través del cine. Buscas historias con contexto, información y reflexión."],
+  ];
+  function identity(body){
+    const cnt={};
+    for(const [mid,r] of Object.entries(body.ratings||{})){
+      if(r>=4.0){ const m=movies[mid-1]; if(!m) continue;
+        m.genres.split("|").forEach(g=>(TAGR[g]||[]).forEach(t=>{
+          cnt[t]=(cnt[t]||0)+Math.max(1,Math.round(m.n_ratings/5000)); })); }
+    }
+    const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,10).map(e=>e[0]);
+    const g=new Set(body.genres||[]), t=new Set(top);
+    for(const [cond,id,desc] of ARCH) if(cond(g,t))
+      return {name:body.name,identity:id,description:desc,
+              favorite_genres:body.genres,top_tags:top};
+    return {name:body.name,identity:"Explorador Cinéfilo",
+      description:"Tus gustos combinan varios estilos, así que tienes un perfil abierto, diverso y dispuesto a descubrir nuevas historias.",
+      favorite_genres:body.genres,top_tags:top};
+  }
+  let shuffled=null;
+  return {
+    config:()=>({genres:GEN,k:K,n_movies:movies.length,max_genres:5,
+      page_size:10,max_rounds:3,mock:true}),
+    onboarding(offset){
+      if(!shuffled){ const rr=rng(S.seed);
+        shuffled=[...movies].sort(()=>rr()-0.5); }
+      return {movies:shuffled.slice(offset,offset+10),offset,
+        total:shuffled.length,has_more:offset+10<shuffled.length};
+    },
+    recommend(body){
+      let recs=[];
+      if(body.mode==="svd"){
+        const rmap=new Map(Object.entries(body.ratings).map(([k,v])=>[+k,v]));
+        const p=ridge(rmap,body.lambda_reg??0.1);
+        if(p){
+          const scored=movies.map((m,i)=>({m,s:Q[i].reduce((a,x,j)=>a+x*p[j],0)}))
+            .filter(o=>!rmap.has(o.m.movieId)).sort((a,b)=>b.s-a.s);
+          const mx=scored[0].s, mn=scored[scored.length-1].s, sp=(mx-mn)||1;
+          recs=scored.slice(0,body.n_recommendations??30).map(o=>({...o.m,
+            score:+o.s.toFixed(2),
+            afinidad_relativa:+((100*(o.s-mn)/sp).toFixed(1))}));
+        }
+      }else if(body.mode==="genres"){
+        const pool=new Map();
+        body.genres.forEach(g=>movies.filter(m=>m.genres.split("|").includes(g))
+          .sort((a,b)=>b.n_ratings-a.n_ratings).slice(0,20)
+          .forEach(m=>pool.set(m.movieId,m)));
+        recs=[...pool.values()].sort((a,b)=>
+          (b.avg_rating-a.avg_rating)||(b.n_ratings-a.n_ratings))
+          .slice(0,body.n_recommendations??30).map(m=>({...m}));
+      }else{
+        const pop=movies.filter(m=>m.n_ratings>=1000);
+        const byN=[...pop].sort((a,b)=>a.n_ratings-b.n_ratings);
+        const byA=[...pop].sort((a,b)=>a.avg_rating-b.avg_rating);
+        const rkN=new Map(byN.map((m,i)=>[m.movieId,(i+1)/byN.length]));
+        const rkA=new Map(byA.map((m,i)=>[m.movieId,(i+1)/byA.length]));
+        recs=[...pop].map(m=>({...m,
+          score:+(0.7*rkN.get(m.movieId)+0.3*rkA.get(m.movieId)).toFixed(2)}))
+          .sort((a,b)=>b.score-a.score).slice(0,body.n_recommendations??30);
+      }
+      return {identity:identity(body),recommendations:recs,
+        meta:{mode:body.mode,k:K,lambda_reg:0.1,n_total:recs.length}};
+    },
+  };
+})();
+
+/* ---------- navegación de escenas ---------- */
+const SCENE_STEP={ "sc-portada":0,"sc-modo":1,"sc-vistas":2,"sc-calificar":2,
+  "sc-generos":2,"sc-revelando":3,"sc-resultado":3 };
+function show(id,keepScroll){
+  document.querySelectorAll(".scene").forEach(s=>s.classList.remove("on"));
+  document.getElementById(id).classList.add("on");
+  const step=SCENE_STEP[id];
+  document.querySelectorAll(".frame").forEach(f=>{
+    const s=+f.dataset.s;
+    f.classList.toggle("done",s<step);
+    f.classList.toggle("now",s===step);
+  });
+  if(!keepScroll) window.scrollTo({top:0,behavior:"smooth"});
+}
+function esc(t){const d=document.createElement("div");d.textContent=t;return d.innerHTML;}
+
+/* ---------- arranque ---------- */
+let CFG=null;
+window.addEventListener("DOMContentLoaded", async ()=>{
+  document.getElementById("beam").classList.add("on");
+  CFG=await API.config();
+  S.allGenres=CFG.genres; S.PAGE=CFG.page_size??10; S.MAXROLLS=CFG.max_rounds??3;
+  if(S.demo||CFG.mock) document.getElementById("demoTag").classList.add("on");
+  show("sc-portada");
+});
+
+/* ---------- portada -> modo ---------- */
+function enterCinema(){
+  const n=document.getElementById("userName").value.trim();
+  const err=document.getElementById("errName");
+  if(!n){ err.classList.add("on"); return; }
+  err.classList.remove("on");
+  S.name=n;
+  document.getElementById("modoName").textContent=n;
+  show("sc-modo");
+}
+
+/* ---------- elección de modo ---------- */
+function chooseMode(mode){
+  S.mode=mode;
+  if(mode==="svd"){
+    S.offset=0; S.selected.clear(); S.ratings.clear();
+    document.getElementById("movieGrid").innerHTML="";
+    updateSelCount(); loadBlock();
+    show("sc-vistas");
+  }else if(mode==="genres"){
+    prepGenresScene("Sala B","Elige hasta 5 géneros. Te recomendaremos lo mejor "+
+      "valorado dentro de ellos, y definen tu identidad cinéfila.",true);
+    show("sc-generos");
+  }else{
+    project();
+  }
+}
+
+/* ---------- cartelera (bloques de 10) ---------- */
+async function loadBlock(){
+  const data=await API.onboarding(S.offset);
+  const grid=document.getElementById("movieGrid");
+  data.movies.forEach(m=>{
+    const b=document.createElement("button");
+    b.className="mcard"; b.type="button"; b.dataset.id=m.movieId;
+    if(S.selected.has(m.movieId)) b.classList.add("sel");
+    b.innerHTML=`<span class="check">✓</span>
+      <span class="t">${esc(m.title)}</span>
+      <span class="g">${esc(m.genres.split("|").slice(0,3).join(" · "))}</span>`;
+    b.onclick=()=>toggleMovie(m,b);
+    grid.appendChild(b);
+  });
+  S.offset+=data.movies.length;
+  document.getElementById("blockInfo").textContent=
+    `Cartelera: ${S.offset} de ${data.total}`;
+  document.getElementById("btnMore").disabled=!data.has_more;
+}
+function toggleMovie(m,el){
+  if(S.selected.has(m.movieId)){ S.selected.delete(m.movieId);
+    S.ratings.delete(m.movieId); el.classList.remove("sel"); }
+  else{ S.selected.set(m.movieId,m); el.classList.add("sel"); }
+  updateSelCount();
+}
+function updateSelCount(){
+  document.getElementById("selCount").textContent=S.selected.size;
+  document.getElementById("btnToRate").disabled=S.selected.size<3;
+}
+
+/* ---------- calificación con medias estrellas ---------- */
+const STAR_PATH='<svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.6 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"/></svg>';
+function goRate(){
+  const list=document.getElementById("rateList"); list.innerHTML="";
+  [...S.selected.values()].forEach(m=>{
+    const row=document.createElement("div"); row.className="rate-item";
+    row.dataset.id=m.movieId;
+    let stars="";
+    for(let i=0;i<5;i++){
+      stars+=`<span class="star">${STAR_PATH}
+        <span class="fill" data-star="${i}">${STAR_PATH}</span>
+        <button class="half l" aria-label="${i+0.5} estrellas"
+          onclick="setRating(${m.movieId},${i+0.5})"></button>
+        <button class="half r" aria-label="${i+1} estrellas"
+          onclick="setRating(${m.movieId},${i+1})"></button></span>`;
+    }
+    row.innerHTML=`<span class="t">${esc(m.title)}
+        <span class="g">${esc(m.genres.split("|").slice(0,3).join(" · "))}</span></span>
+      <span class="stars">${stars}<span class="rate-val" id="rv-${m.movieId}">—</span></span>
+      <button class="quitar" onclick="removeRated(${m.movieId})">quitar ✕</button>`;
+    list.appendChild(row);
+    if(S.ratings.has(m.movieId)) paintStars(m.movieId,S.ratings.get(m.movieId));
+  });
+  updateRateGate();
+  show("sc-calificar");
+}
+function setRating(mid,val){ S.ratings.set(mid,val); paintStars(mid,val); updateRateGate(); }
+function paintStars(mid,val){
+  const row=document.querySelector(`.rate-item[data-id="${mid}"]`); if(!row) return;
+  row.querySelectorAll(".fill").forEach(f=>{
+    const i=+f.dataset.star;
+    f.style.width=val>=i+1?"100%":(val>=i+0.5?"50%":"0%");
+  });
+  document.getElementById(`rv-${mid}`).textContent=val.toFixed(1);
+}
+function removeRated(mid){
+  S.selected.delete(mid); S.ratings.delete(mid);
+  const card=document.querySelector(`.mcard[data-id="${mid}"]`);
+  if(card) card.classList.remove("sel");
+  updateSelCount();
+  if(S.selected.size<3){ show("sc-vistas",1); } else goRate();
+}
+function updateRateGate(){
+  const all=[...S.selected.keys()].every(id=>S.ratings.has(id));
+  const btn=document.getElementById("btnToGenres");
+  btn.disabled=!all;
+  document.getElementById("errRate").classList.toggle("on",false);
+  if(all){ prepGenresScene("Sala A · paso 3 de 3",
+    "Hasta 5. Definen tu identidad cinéfila — la capa explicativa sobre el resultado matemático. Puedes saltarlo.",false); }
+}
+
+/* ---------- imagen representativa por género (SVG inline, hereda color) ---------- */
+const GENRE_ART={
+ "Action":'<path d="M24 5l4 11 11-4-6 10 10 6-12 1 3 12-10-7-10 7 3-12-12-1 10-6-6-10 11 4z"/>',
+ "Adventure":'<circle cx="33" cy="14" r="4"/><path d="M6 40l10-16 7 10 4-6 11 12z"/>',
+ "Animation":'<path d="M20 6c0 6-2 8-8 8 6 0 8 2 8 8 0-6 2-8 8-8-6 0-8-2-8-8z"/><path d="M34 24c0 4-1.5 5.5-5.5 5.5 4 0 5.5 1.5 5.5 5.5 0-4 1.5-5.5 5.5-5.5-4 0-5.5-1.5-5.5-5.5z"/><circle cx="13" cy="35" r="2" fill="currentColor" stroke="none"/>',
+ "Children":'<ellipse cx="24" cy="17" rx="10" ry="12"/><path d="M22 29.5l2 2 2-2"/><path d="M24 31c0 4 3 3 3 7s-3 3-3 6"/>',
+ "Comedy":'<path d="M10 10s6 2 14 2 14-2 14-2 1 16-4 24c-3 5-7 6-10 6s-7-1-10-6c-5-8-4-24-4-24z"/><path d="M16 22c1.5 1.5 4 1.5 6 0M26 22c2 1.5 4.5 1.5 6 0M18 30c2 3 8 3 12 0"/>',
+ "Crime":'<path d="M16 22a8 8 0 0116 0v3M20 24a4 4 0 018 0v6M24 26v8M12 26a12 12 0 0124 0"/>',
+ "Documentary":'<circle cx="24" cy="24" r="16"/><circle cx="24" cy="24" r="4"/><circle cx="24" cy="12" r="2.4"/><circle cx="24" cy="36" r="2.4"/><circle cx="12" cy="24" r="2.4"/><circle cx="36" cy="24" r="2.4"/>',
+ "Drama":'<path d="M10 10s6 2 14 2 14-2 14-2 1 16-4 24c-3 5-7 6-10 6s-7-1-10-6c-5-8-4-24-4-24z"/><path d="M16 20c1.5-1.5 4-1.5 6 0M26 20c2-1.5 4.5-1.5 6 0M18 32c2-3 8-3 12 0"/>',
+ "Fantasy":'<path d="M8 40V22l4-2V14l3 3 3-3 3 3V10l4-4 4 4v7l3-3 3 3 3-3v6l4 2v18z"/><path d="M20 40v-8a4 4 0 018 0v8"/>',
+ "Film-Noir":'<path d="M14 26c-2-8 2-14 10-14s12 6 10 14"/><path d="M6 28c0-2 6-3 8-2 3 1.5 17 1.5 20 0 2-1 8 0 8 2 0 3-9 5-18 5S6 31 6 28z"/>',
+ "Horror":'<path d="M31 6a13 13 0 100 26 10 10 0 010-26z"/><path d="M8 35c2-3 4-3 6-1 2-2 4-2 6 1-2 0-3 1-3 3-1-2-3-2-3-2s-2 0-3 2c0-2-1-3-3-3z" fill="currentColor" stroke="none"/>',
+ "Musical":'<path d="M18 34V12l18-4v22"/><circle cx="14" cy="34" r="4"/><circle cx="32" cy="30" r="4"/><path d="M18 18l18-4"/>',
+ "Mystery":'<circle cx="21" cy="21" r="12"/><path d="M30 30l8 8"/><path d="M18 18a3 3 0 016 0c0 2-3 2-3 5"/><circle cx="21" cy="27.5" r="1" fill="currentColor" stroke="none"/>',
+ "Romance":'<path d="M24 40S8 30 8 18c0-6 4-10 9-10 4 0 6 2 7 4 1-2 3-4 7-4 5 0 9 4 9 10 0 12-16 22-16 22z"/>',
+ "Sci-Fi":'<circle cx="22" cy="22" r="10"/><path d="M11 30c-3 3-4 6-3 7 2 2 10-1 18-7s13-13 11-15c-1-1-4 0-7 2"/><circle cx="38" cy="10" r="1.4" fill="currentColor" stroke="none"/><circle cx="10" cy="14" r="1.2" fill="currentColor" stroke="none"/>',
+ "Thriller":'<path d="M6 24h8l3-10 6 22 4-16 3 8h11"/>',
+ "War":'<path d="M8 30a16 12 0 0132 0"/><path d="M6 30h30a6 6 0 01-6 6H12a6 6 0 01-6-6z"/><path d="M24 18v-4"/>',
+ "Western":'<path d="M24 6l4 6 7-1-2 7 5 5-6 3v7l-8-3-8 3v-7l-6-3 5-5-2-7 7 1z"/><circle cx="24" cy="23" r="3"/>'
+};
+const GENRE_ART_FALLBACK='<rect x="8" y="18" width="32" height="22" rx="2"/><path d="M8 18l4-8 6 2-4 8M18 12l6 2-4 8M28 14l6 2-4 8"/>';
+function genreArt(g){
+  const p=GENRE_ART[g]||GENRE_ART_FALLBACK;
+  return '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" '
+        +'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+}
+/* ---------- escena de géneros (compartida A y B) ---------- */
+function prepGenresScene(eyebrow,lede,required){
+  document.getElementById("genEyebrow").textContent=eyebrow;
+  document.getElementById("genLede").textContent=lede;
+  document.getElementById("btnSkipGenres").style.display=required?"none":"";
+  S.genres=[];
+  const box=document.getElementById("genreChips"); box.innerHTML="";
+  S.allGenres.forEach(g=>{
+    const c=document.createElement("button");
+    c.className="gcard"; c.type="button";
+    c.setAttribute("aria-pressed","false");
+    c.setAttribute("aria-label",g);
+    c.innerHTML='<div class="poster">'+genreArt(g)
+               +'<span class="check" aria-hidden="true">✓</span></div>'
+               +'<span class="lbl">'+esc(g)+'</span>';
+    c.onclick=()=>toggleGenre(g,c);
+    box.appendChild(c);
+  });
+  updateGenCount();
+  document.getElementById("errGen").classList.remove("on");
+}
+function toggleGenre(g,el){
+  const i=S.genres.indexOf(g);
+  if(i>=0){ S.genres.splice(i,1); el.classList.remove("sel"); el.setAttribute("aria-pressed","false"); }
+  else if(S.genres.length<5){ S.genres.push(g); el.classList.add("sel"); el.setAttribute("aria-pressed","true"); }
+  updateGenCount();
+}
+function updateGenCount(){
+  document.getElementById("genCount").textContent=S.genres.length;
+  document.querySelectorAll("#genreChips .gcard").forEach(c=>{
+    c.disabled=S.genres.length>=5&&!c.classList.contains("sel");
+  });
+}
+
+/* ---------- proyectar (llamada al modelo) ---------- */
+const REVEAL_STEPS=[
+  "Cargando la matriz latente Q…",
+  "Resolviendo (QᵤᵀQᵤ + λI)·p = Qᵤᵀr…",
+  "Calculando scores = Q·p sobre el catálogo…",
+  "Normalizando afinidad relativa 0–100%…",
+  "Sellando tu carnet…",
+];
+async function project(){
+  if(S.mode==="genres"&&S.genres.length===0){
+    document.getElementById("errGen").classList.add("on"); return;
+  }
+  show("sc-revelando");
+  const stepEl=document.getElementById("revealStep");
+  let si=0; stepEl.textContent=REVEAL_STEPS[0];
+  const tick=setInterval(()=>{ si=(si+1)%REVEAL_STEPS.length;
+    stepEl.textContent=REVEAL_STEPS[si]; },520);
+  const body={
+    name:S.name, mode:S.mode,
+    ratings:Object.fromEntries(S.ratings),
+    genres:S.genres,
+    n_recommendations:S.PAGE*S.MAXROLLS,
+    lambda_reg:0.1,
+  };
+  const t0=performance.now();
+  try{
+    const res=await API.recommend(body);
+    const wait=Math.max(0,1900-(performance.now()-t0)); // dejar respirar el revelado
+    setTimeout(()=>{ clearInterval(tick); S.result=res; S.roll=0; renderResult(); },wait);
+  }catch(e){
+    clearInterval(tick);
+    alert("No se pudo generar la recomendación: "+e.message);
+    show("sc-modo");
+  }
+}
+
+/* ---------- resultado: carnet + rollos ---------- */
+function renderResult(){
+  const id=S.result.identity;
+  document.getElementById("cName").textContent=id.name||S.name;
+  document.getElementById("cIdentity").textContent=id.identity;
+  document.getElementById("cDesc").textContent=id.description;
+  const gbox=document.getElementById("cGenres"); gbox.innerHTML="";
+  (id.favorite_genres||[]).forEach(g=>{
+    const s=document.createElement("span"); s.className="stamp g"; s.textContent=g;
+    gbox.appendChild(s); });
+  const tbox=document.getElementById("cTags"); tbox.innerHTML="";
+  (id.top_tags||[]).slice(0,6).forEach(t=>{
+    const s=document.createElement("span"); s.className="stamp"; s.textContent=t;
+    tbox.appendChild(s); });
+  document.getElementById("cSerial").textContent=
+    `Nº ${String(S.seed).slice(0,6)} · k=${S.result.meta.k} · λ=${S.result.meta.lambda_reg}`;
+  document.getElementById("rolloMax").textContent=
+    Math.max(1,Math.ceil(S.result.recommendations.length/S.PAGE));
+  document.getElementById("rolloMode").textContent=
+    S.mode==="svd"?"ranking SVD personalizado":
+    S.mode==="genres"?"top por géneros":"cartelera global";
+  document.getElementById("finBox").classList.remove("on");
+  document.getElementById("rolloActions").style.display="";
+  renderRoll(); show("sc-resultado");
+}
+function specBarsHTML(mid,aff){
+  // 24 "factores": alturas deterministas por película; se iluminan
+  // de izquierda a derecha en proporción a la afinidad relativa.
+  const NB=24, lit=Math.round((aff/100)*NB);
+  let h=""; let a=(mid*2654435761)>>>0;
+  for(let i=0;i<NB;i++){
+    a^=a<<13; a>>>=0; a^=a>>17; a^=a<<5; a>>>=0;
+    const hh=30+ (a%71);
+    h+=`<i class="${i<lit?"on":""}" style="--h:${hh}"></i>`;
+  }
+  return h;
+}
+function renderRoll(){
+  const recs=S.result.recommendations;
+  const start=S.roll*S.PAGE, page=recs.slice(start,start+S.PAGE);
+  const grid=document.getElementById("recGrid"); grid.innerHTML="";
+  page.forEach((r,i)=>{
+    const card=document.createElement("article");
+    card.className="rec"; card.style.setProperty("--i",i);
+    const hasAff=typeof r.afinidad_relativa==="number";
+    const stats=[];
+    if(r.avg_rating) stats.push(`★ <b>${r.avg_rating.toFixed(2)}</b> prom.`);
+    if(r.n_ratings) stats.push(`<b>${r.n_ratings.toLocaleString("es-CO")}</b> votos`);
+    if(!hasAff&&typeof r.score==="number") stats.push(`score <b>${r.score.toFixed(2)}</b>`);
+    card.innerHTML=`
+      <div class="top"><h4>${esc(r.title)}</h4>
+        <span class="rank">#${start+i+1}</span></div>
+      <div class="g">${esc(r.genres.split("|").join(" · "))}</div>
+      ${hasAff?`<div class="spec">
+          <div class="lbl"><span>afinidad relativa</span>
+            <span class="pct">${r.afinidad_relativa.toFixed(1)}%</span></div>
+          <div class="specbars">${specBarsHTML(r.movieId,r.afinidad_relativa)}</div>
+        </div>`:""}
+      ${stats.length?`<div class="stats">${stats.map(s=>`<span>${s}</span>`).join("")}</div>`:""}`;
+    grid.appendChild(card);
+  });
+  // encender el espectro con un pequeño retardo escalonado
+  requestAnimationFrame(()=>setTimeout(()=>{
+    grid.querySelectorAll(".rec").forEach((c,i)=>
+      setTimeout(()=>c.classList.add("lit"),120+i*70));
+  },60));
+  document.getElementById("rolloNum").textContent=S.roll+1;
+  const totalRolls=Math.max(1,Math.ceil(recs.length/S.PAGE));
+  document.getElementById("btnNextRoll").disabled=S.roll>=totalRolls-1;
+}
+function nextRoll(){
+  const totalRolls=Math.ceil(S.result.recommendations.length/S.PAGE);
+  if(S.roll<totalRolls-1){ S.roll++; renderRoll();
+    document.getElementById("recGrid").scrollIntoView({behavior:"smooth"}); }
+}
+function acceptRoll(){
+  document.getElementById("finBox").classList.add("on");
+  document.getElementById("rolloActions").style.display="none";
+  document.getElementById("finBox").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function reopenRolls(){
+  document.getElementById("finBox").classList.remove("on");
+  document.getElementById("rolloActions").style.display="";
+}
+function restart(){
+  S.mode=null; S.selected.clear(); S.ratings.clear(); S.genres=[];
+  S.result=null; S.roll=0; S.offset=0; S.seed=Math.floor(Math.random()*1e9);
+  document.getElementById("movieGrid").innerHTML="";
+  show("sc-portada");
+}
+
+/* ---------- descargar carnet como PNG ---------- */
+function downloadCarnet(){
+  const id=S.result.identity, W=1080,H=608;
+  const cv=document.createElement("canvas"); cv.width=W; cv.height=H;
+  const x=cv.getContext("2d");
+  // fondo
+  const bg=x.createLinearGradient(0,0,W,H);
+  bg.addColorStop(0,"#28203A"); bg.addColorStop(.55,"#1C1728");
+  x.fillStyle=bg; x.fillRect(0,0,W,H);
+  // borde
+  x.strokeStyle="rgba(245,184,65,.5)"; x.lineWidth=3;
+  x.strokeRect(6,6,W-12,H-12);
+  // banda perforada
+  x.fillStyle="#F5B841"; x.fillRect(6,6,44,H-12);
+  x.fillStyle="#120F1A";
+  for(let y=28;y<H-16;y+=42){ x.beginPath(); x.arc(28,y,8,0,7); x.fill(); }
+  // textos
+  x.fillStyle="#A89FB8"; x.font="500 20px 'Spline Sans Mono', monospace";
+  x.fillText("CARNET DE PROYECCIÓN · PEACH",90,80);
+  x.fillStyle="#F0EADC"; x.font="600 30px 'Hanken Grotesk', sans-serif";
+  x.fillText((id.name||S.name).toUpperCase(),90,126);
+  x.fillStyle="#F5B841"; x.font="italic 400 62px 'Instrument Serif', Georgia, serif";
+  wrapText(x,id.identity,90,208,W-160,66);
+  x.fillStyle="rgba(240,234,220,.9)"; x.font="400 23px 'Hanken Grotesk', sans-serif";
+  const descEnd=wrapText(x,id.description,90,330,W-180,32);
+  // sellos
+  let sx=90, sy=descEnd+52;
+  x.font="500 18px 'Spline Sans Mono', monospace";
+  (id.favorite_genres||[]).concat((id.top_tags||[]).slice(0,4)).forEach((t,i)=>{
+    const gold=i<(id.favorite_genres||[]).length;
+    const w=x.measureText(t).width+34;
+    if(sx+w>W-80){ sx=90; sy+=46; }
+    x.strokeStyle=gold?"#F5B841":"#8F7BF5"; x.lineWidth=1.6;
+    roundRect(x,sx,sy-24,w,34,17); x.stroke();
+    x.fillStyle=gold?"#F5B841":"#8F7BF5"; x.fillText(t,sx+17,sy);
+    sx+=w+12;
+  });
+  x.fillStyle="#A89FB8"; x.font="400 16px 'Spline Sans Mono', monospace";
+  x.fillText(`SVD truncada k=${S.result.meta.k} · ridge λ=${S.result.meta.lambda_reg} · MovieLens 32M`,90,H-40);
+  const a=document.createElement("a");
+  a.download=`carnet-peach-${(id.name||"cinefilo").toLowerCase().replace(/\s+/g,"-")}.png`;
+  a.href=cv.toDataURL("image/png"); a.click();
+}
+function wrapText(x,text,px,py,maxW,lh){
+  const words=text.split(" "); let line="",y=py;
+  for(const w of words){
+    const test=line?line+" "+w:w;
+    if(x.measureText(test).width>maxW&&line){ x.fillText(line,px,y); line=w; y+=lh; }
+    else line=test;
+  }
+  x.fillText(line,px,y); return y;
+}
+function roundRect(x,px,py,w,h,r){
+  x.beginPath(); x.moveTo(px+r,py);
+  x.arcTo(px+w,py,px+w,py+h,r); x.arcTo(px+w,py+h,px,py+h,r);
+  x.arcTo(px,py+h,px,py,r); x.arcTo(px,py,px+w,py,r); x.closePath();
+}
+</script>
+</body>
+</html>
