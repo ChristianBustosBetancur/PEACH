@@ -130,6 +130,71 @@ def export_artifacts(Q, movie_map, movies_clean, ratings_clean, tags_clean,
     print(f"Exportación completa: {total / 1e6:.1f} MB en '{out_dir}/'")
 
 
+def export_user_artifacts(U, user_map, ratings_clean, movie_map,
+                          out_dir="artifacts", positive_threshold=4.0):
+    """Perfiles latentes REALES de MovieLens para el Mapa de afinidades.
+
+    U           : matriz U_k de la SVD truncada (n_users, k). Fila i = usuario
+                  cuyo userId es el que indica user_map.
+    user_map    : dict userId -> índice de fila en U (el mismo que usaste al
+                  construir la matriz dispersa de ratings).
+    ratings_clean, movie_map : los mismos objetos que ya usa export_artifacts.
+
+    Genera:
+      user_factors.npz      U(float32), user_ids(int64),
+                            rating_counts(int32), factor_var(float32)
+      positive_indptr.npy   int64  (n_users + 1)  índice CSR
+      positive_movie_cols.npy int32  columnas de Q (no movieId)
+      positive_rating_x2.npy  int8   rating*2 redondeado (4.0->8, 5.0->10)
+
+    Solo se guardan ratings >= positive_threshold: es la única evidencia
+    social que el mapa muestra ("Usuario #X calificó esta película con 4.5").
+
+    Tamaños con MovieLens 32M (~200k usuarios, k=50, ~13M ratings >= 4.0):
+      user_factors.npz  ~40 MB · positive_* ~65 MB  -> se cargan con mmap.
+    """
+    os.makedirs(out_dir, exist_ok=True)
+    n_users, k = U.shape
+
+    user_ids = np.empty(n_users, dtype=np.int64)
+    for uid, row in user_map.items():
+        user_ids[row] = uid
+
+    # --- conteo total de calificaciones por usuario (todas, no solo >=4) ---
+    counts_s = ratings_clean.groupby("userId").size()
+    rating_counts = np.zeros(n_users, dtype=np.int32)
+    idx = np.array([user_map[u] for u in counts_s.index if u in user_map])
+    vals = np.array([c for u, c in counts_s.items() if u in user_map])
+    rating_counts[idx] = vals.astype(np.int32)
+
+    # --- índice CSR de ratings positivos alineado con las filas de U ---
+    pos = ratings_clean[ratings_clean["rating"] >= positive_threshold]
+    pos = pos[pos["userId"].isin(user_map) & pos["movieId"].isin(movie_map)]
+    rows = pos["userId"].map(user_map).to_numpy(dtype=np.int64)
+    cols = pos["movieId"].map(movie_map).to_numpy(dtype=np.int32)
+    rx2 = np.rint(pos["rating"].to_numpy() * 2).astype(np.int8)
+
+    order = np.lexsort((cols, rows))         # ordena por usuario, luego columna
+    rows, cols, rx2 = rows[order], cols[order], rx2[order]
+    indptr = np.zeros(n_users + 1, dtype=np.int64)
+    np.cumsum(np.bincount(rows, minlength=n_users), out=indptr[1:])
+
+    np.savez_compressed(
+        os.path.join(out_dir, "user_factors.npz"),
+        U=U.astype(np.float32),
+        user_ids=user_ids,
+        rating_counts=rating_counts,
+        factor_var=U.astype(np.float32).var(axis=0).astype(np.float32),
+    )
+    np.save(os.path.join(out_dir, "positive_indptr.npy"), indptr)
+    np.save(os.path.join(out_dir, "positive_movie_cols.npy"), cols)
+    np.save(os.path.join(out_dir, "positive_rating_x2.npy"), rx2)
+
+    print(f"  user_factors.npz listo ({n_users} usuarios, k={k})")
+    print(f"  índice de positivos listo ({len(cols):,} ratings >= "
+          f"{positive_threshold})")
+
+
 if __name__ == "__main__":
     print(
         "Este script se importa desde el notebook, donde ya existen "

@@ -96,6 +96,50 @@ modelo**, igual que `interactive_recommendation_review` del notebook.
 Errores: `400` con `detail` si el modo svd llega sin ratings, si un rating
 sale de [0.5, 5.0], o si el modo genres llega sin géneros.
 
+### `POST /api/affinity-graph`
+Datos del **Mapa de afinidades**: grafo fijo de 16 nodos (tú + 5 vecinos
+latentes + las 10 películas del rollo activo). **No recalcula recomendaciones
+ni la SVD**: recibe el rollo ya generado, reutiliza `solve_ridge()` para
+p_u y busca los vecinos comparando p_u contra las filas reales de **U_k**
+(vectorizado + `np.argpartition`, sin bucles sobre los usuarios).
+```json
+{ "name": "CJ", "ratings": {"8": 5.0, "9": 4.5, "1": 4.0, "3": 3.5, "11": 4.5},
+  "roll": [ {"movieId": 7, "rank": 1, "afinidad_relativa": 97.1} ],
+  "roll_index": 0, "lambda_reg": 0.1,
+  "metric": "cosine",            // o "mahalanobis_diag"
+  "neighbor_ids": [87391, 12407],// reusar vecinos al cambiar de rollo
+  "top_ids": [7, 12, 40] }       // top-30 vigente, para marcar coincidencias
+```
+Respuesta: `current_user`, `similar_users` (userId real, `neighbor_rank`,
+`metric_value` bruto, `rating_counts`, `matches`, `roll_likes`,
+`liked_not_rated`), `movies` (en el orden del rollo, con `score` = q·p_u y
+`similar_known`), `edges` (`user-neighbor`, `user-movie`,
+`neighbor-movie` solo con ratings observados ≥ 4.0), `metric`,
+`metric_label`, `mock` y `n_nodes` (nunca > 16).
+
+Requiere al menos **5 calificaciones** (`400` si no) y los artefactos de
+usuario (`503` si faltan). La métrica por defecto se fija en una sola
+constante de `app.py`:
+```python
+AFFINITY_METRIC = "cosine"      # o "mahalanobis_diag"
+```
+
+## Artefactos de usuario (opcionales)
+El recomendador funciona sin ellos; solo el mapa queda deshabilitado y la
+interfaz lo explica. Se exportan desde el notebook con
+`export_user_artifacts(...)` (ver `notebook_cells.md`):
+
+| archivo | contenido |
+|---|---|
+| `user_factors.npz` | `U` float32, `user_ids` int64, `rating_counts` int32, `factor_var` float32 |
+| `positive_indptr.npy` | int64, índice CSR alineado con las filas de U |
+| `positive_movie_cols.npy` | int32, **columnas de Q** (no movieId) |
+| `positive_rating_x2.npy` | int8, `round(rating*2)` — solo ratings ≥ 4.0 |
+
+Los tres `.npy` se abren con *memory mapping*: solo se leen las rebanadas de
+los 5 vecinos elegidos. `python make_mock_data.py` genera versiones mock de
+todos ellos.
+
 ## Conectar tu dataset real de MovieLens 32M
 
 1. En tu notebook (Colab), después de la celda donde construyes `Q` y

@@ -303,6 +303,292 @@ footer b{color:var(--violeta);font-weight:500}
   border-radius:10px;color:var(--pantalla);background:rgba(216,80,63,.12);font-size:14px}
 .err.on{display:block}
 
+/* ---- mapa de afinidades ---- */
+.af-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* tarjeta de desbloqueo dentro del resultado */
+.af-gate{display:none;margin:26px 0 4px;padding:22px 24px;border:1px solid var(--linea);
+  border-radius:var(--radius);background:linear-gradient(145deg,var(--telon2),var(--telon))}
+.af-gate.on{display:block}
+.af-gate h4{font-family:var(--f-display);font-weight:400;font-size:23px;margin-bottom:6px}
+.af-gate h4 em{color:var(--oro);font-style:italic}
+.af-gate p{font-size:14.5px;color:var(--dim);max-width:62ch;margin-bottom:14px}
+.af-gate .bar{height:6px;border-radius:4px;background:rgba(240,234,220,.1);
+  overflow:hidden;margin:12px 0 8px;max-width:320px}
+.af-gate .bar i{display:block;height:100%;width:var(--w,0%);border-radius:4px;
+  background:linear-gradient(90deg,var(--violeta),var(--oro));transition:width .35s}
+.af-gate .cnt{font-family:var(--f-mono);font-size:11.5px;color:var(--dim);margin-bottom:14px}
+/* banner del modo ampliación (reusa la cartelera existente) */
+.af-expand{display:none;margin-bottom:16px;padding:12px 16px;border-radius:12px;
+  border:1px solid rgba(143,123,245,.4);background:var(--violeta-suave);
+  font-size:14px;color:var(--pantalla)}
+.af-expand.on{display:block}
+.af-expand b{color:var(--violeta)}
+/* escena — contenedor propio, más ancho que el resto de Peach.
+   .af-breakout se sale del wrapper editorial ocupando el ancho del
+   viewport y .af-shell se centra dentro de él, así que la escena queda
+   centrada respecto a la VENTANA y no respecto a .wrap (1060px). Sin
+   transform: .scene ya usa uno en su animación fadeUp y lo pisaría.
+   Solo afecta a esta escena; las demás mantienen su ancho. */
+.af-breakout{width:100vw;margin-left:calc(50% - 50vw);box-sizing:border-box}
+.af-shell{width:min(1500px,calc(100vw - 48px));margin-inline:auto;
+  box-sizing:border-box}
+#sc-afinidades .sc-head{max-width:none;margin-bottom:20px}
+#sc-afinidades .sc-head p{max-width:92ch}
+.af-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.af-btn{background:var(--telon);border:1px solid var(--linea);color:var(--pantalla);
+  border-radius:10px;padding:8px 13px;font-family:var(--f-mono);font-size:12px;
+  cursor:pointer;transition:border-color .18s,color .18s}
+.af-btn:hover,.af-btn:focus-visible{border-color:var(--oro);color:var(--oro);outline:none}
+.af-rolls{display:flex;gap:4px;margin-left:auto;background:var(--telon);
+  border:1px solid var(--linea);border-radius:26px;padding:4px}
+.af-roll{background:none;border:none;border-radius:20px;padding:6px 15px;cursor:pointer;
+  color:var(--dim);font-family:var(--f-mono);font-size:11.5px;transition:background .2s,color .2s}
+.af-roll.on{background:var(--oro);color:var(--noche)}
+.af-roll:focus-visible{outline:2px solid var(--oro);outline-offset:2px}
+/* rejilla: grafo ~66% · panel ~34%, ambos con la misma altura */
+.af-grid{display:grid;grid-template-columns:minmax(0,66fr) minmax(370px,34fr);
+  gap:22px;align-items:stretch}
+.af-stage{position:relative;border:1px solid var(--linea);border-radius:var(--radius);
+  background:radial-gradient(ellipse 60% 55% at 50% 46%,rgba(143,123,245,.08),transparent 72%),
+             var(--telon);height:clamp(650px,74vh,790px);overflow:hidden}
+#afSvg{width:100%;height:100%;display:block}
+.af-legend{position:absolute;left:16px;top:16px;display:flex;flex-direction:column;gap:6px;
+  background:rgba(16,13,23,.78);border:1px solid var(--linea);border-radius:12px;
+  padding:12px 14px;font-family:var(--f-mono);font-size:11px;color:var(--dim);
+  pointer-events:none;max-width:212px}
+.af-legend span{display:flex;align-items:center;gap:8px}
+.af-legend i{width:9px;height:9px;border-radius:50%;flex:none}
+.af-legend .ln{width:18px;height:0;border-top:2px solid var(--oro);flex:none}
+.af-legend .ln.v{border-top-color:var(--violeta)}
+.af-legend .ln.d{border-top-style:dashed;border-top-color:#C7B8FF}
+/* nodos */
+.af-node{cursor:pointer}
+.af-node:focus{outline:none}
+.af-node:focus-visible .af-core{stroke:var(--pantalla);stroke-width:3}
+.af-node text{font-family:var(--f-body);font-size:14px;fill:var(--pantalla);
+  text-anchor:middle;pointer-events:none}
+.af-node text.af-sub{font-family:var(--f-mono);font-size:11.5px;fill:var(--dim)}
+.af-node .af-core{transition:transform .18s ease}
+.af-node:hover .af-core{transform:scale(1.09)}
+.af-node.sel .af-core{transform:scale(1.16)}
+.af-node .af-halo{opacity:.55;transition:opacity .22s}
+.af-node.sel .af-halo{opacity:1}
+.af-stage.has-sel .af-node{opacity:.26;transition:opacity .22s}
+.af-stage.has-sel .af-node.sel,.af-stage.has-sel .af-node.rel{opacity:1}
+.af-edge{transition:opacity .28s;vector-effect:non-scaling-stroke}
+.af-edge.hidden{opacity:0}
+.af-stage.has-sel .af-edge{opacity:.08}
+.af-stage.has-sel .af-edge.on{opacity:.85}
+@keyframes af-pulse{0%,100%{opacity:.4}50%{opacity:.75}}
+.af-me .af-halo{animation:af-pulse 5s ease-in-out infinite}
+.af-stage.hidden-tab .af-me .af-halo{animation:none}
+/* panel: superficie de análisis con cabecera fija y cuerpo desplazable */
+.af-panel{display:flex;flex-direction:column;min-width:0;overflow:hidden;
+  height:clamp(650px,74vh,790px);
+  border:1px solid var(--linea);border-radius:var(--radius);
+  background:linear-gradient(160deg,var(--telon2),var(--telon))}
+.af-phead{flex:none;padding:24px 26px 18px;border-bottom:1px solid var(--linea);
+  background:linear-gradient(180deg,rgba(40,32,58,.6),transparent)}
+.af-pbody{flex:1;min-height:0;overflow:auto;padding:20px 26px 26px;
+  scrollbar-width:thin}
+.af-panel .eti{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--violeta)}
+.af-panel h4{font-family:var(--f-display);font-weight:400;font-size:clamp(25px,1.9vw,31px);
+  line-height:1.1;margin:8px 0 4px}
+.af-panel .met{font-family:var(--f-mono);font-size:12px;color:var(--dim);line-height:1.5}
+.af-panel h5{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--dim);margin:22px 0 8px;
+  padding-bottom:6px;border-bottom:1px solid rgba(168,159,184,.14)}
+.af-panel .af-pbody > h5:first-child{margin-top:0}
+.af-panel ul{list-style:none;font-size:14px}
+.af-panel li{padding:6px 0}
+.af-panel b{color:var(--oro);font-weight:600}
+.af-panel .vi{color:var(--violeta)}
+.af-panel .dim{color:var(--dim);font-size:13px;line-height:1.6}
+/* métricas compactas */
+.af-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}
+.af-stat{border:1px solid var(--linea);border-radius:11px;padding:9px 12px;min-width:0}
+.af-stat .k{display:block;font-family:var(--f-mono);font-size:9.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--dim);margin-bottom:3px}
+.af-stat .v{font-family:var(--f-mono);font-size:17px;color:var(--oro);line-height:1.15}
+.af-stat.v-vi .v{color:var(--violeta)}
+.af-stat .v small{font-size:11px;color:var(--dim)}
+/* filas seleccionables */
+.af-row{display:block;width:100%;text-align:left;background:none;border:none;
+  border-radius:10px;padding:9px 11px;margin:2px 0;cursor:pointer;color:var(--pantalla);
+  font-family:var(--f-body);font-size:14px;line-height:1.35;
+  transition:background .16s,color .16s}
+.af-row:hover,.af-row:focus-visible{background:rgba(240,234,220,.055);outline:none}
+.af-row:focus-visible{box-shadow:inset 0 0 0 1px rgba(245,184,65,.45)}
+.af-row .rmeta{display:block;font-family:var(--f-mono);font-size:11px;color:var(--dim);
+  margin-top:3px}
+.af-row .rmeta b{color:var(--oro)}
+.af-row.vi:hover{background:var(--violeta-suave)}
+.af-row.static{cursor:default}
+.af-row.static:hover{background:none}
+.af-block{padding:11px 13px;border-radius:12px;border:1px solid rgba(168,159,184,.16);
+  margin-bottom:9px;font-size:13.5px;line-height:1.55}
+.af-block.model{border-color:rgba(245,184,65,.3);background:rgba(245,184,65,.05)}
+.af-block.social{border-color:rgba(143,123,245,.32);background:var(--violeta-suave)}
+.af-block .bh{display:block;font-family:var(--f-mono);font-size:9.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--dim);margin-bottom:5px}
+.af-empty{border:1px dashed rgba(168,159,184,.28);border-radius:12px;padding:12px 14px;
+  color:var(--dim);font-size:13px;line-height:1.6}
+.af-link{background:none;border:none;padding:0;cursor:pointer;font-family:inherit;
+  font-size:inherit;color:var(--pantalla);text-align:left;text-decoration:underline;
+  text-decoration-color:rgba(245,184,65,.45);text-underline-offset:3px}
+.af-link:hover,.af-link:focus-visible{color:var(--oro);outline:none}
+.af-link.vi{text-decoration-color:rgba(143,123,245,.5)}
+.af-link.vi:hover{color:var(--violeta)}
+.af-tag{display:inline-block;font-family:var(--f-mono);font-size:9.5px;letter-spacing:.1em;
+  text-transform:uppercase;border:1px solid var(--linea);border-radius:20px;
+  padding:2px 8px;color:var(--dim);margin-left:6px}
+/* transición del contenido (solo opacity/transform) */
+.af-pbody,.af-phead{opacity:1;transform:none;
+  transition:opacity .18s ease,transform .18s ease}
+.af-panel.swap .af-pbody,.af-panel.swap .af-phead{opacity:0;transform:translateY(4px)}
+.af-note{font-family:var(--f-mono);font-size:11.5px;color:var(--dim);margin-top:16px;
+  line-height:1.7;max-width:none}
+.af-note b{color:var(--pantalla);font-weight:500}
+.af-state{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;
+  justify-content:center;gap:14px;text-align:center;padding:24px;background:rgba(18,15,26,.8);
+  z-index:5}
+.af-state.on{display:flex}
+.af-state p{font-family:var(--f-mono);font-size:12.5px;color:var(--dim);max-width:48ch}
+/* --- perfil de gustos: barras horizontales --- */
+.af-bars{display:flex;flex-direction:column;gap:9px;margin-top:4px}
+.af-bar{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline}
+.af-bar .g{font-size:13px;color:var(--pantalla)}
+.af-bar .p{font-family:var(--f-mono);font-size:12px;color:var(--oro);
+  text-align:right;font-variant-numeric:tabular-nums}
+.af-bar .track{grid-column:1/-1;height:6px;border-radius:3px;
+  background:rgba(240,234,220,.09);overflow:hidden}
+.af-bar .track i{display:block;height:100%;width:var(--w,0%);border-radius:3px;
+  background:#F2A96B}
+.af-bar.vi .p{color:var(--violeta)}
+.af-bar.vi .track i{background:var(--violeta)}
+.af-barnote{font-family:var(--f-mono);font-size:10.5px;color:var(--dim);
+  margin-top:9px;line-height:1.5}
+/* comparación de dos perfiles */
+.af-cmp{display:flex;flex-direction:column;gap:12px;margin-top:4px}
+.af-cmprow .g{font-size:13px;margin-bottom:4px}
+.af-cmprow .pair{display:grid;grid-template-columns:34px 1fr auto;gap:8px;
+  align-items:center;margin-bottom:3px}
+.af-cmprow .who{font-family:var(--f-mono);font-size:10px;color:var(--dim)}
+.af-cmprow .track{height:5px;border-radius:3px;background:rgba(240,234,220,.09);
+  overflow:hidden}
+.af-cmprow .track i{display:block;height:100%;width:var(--w,0%);border-radius:3px}
+.af-cmprow .me .track i{background:#F2A96B}
+.af-cmprow .nb .track i{background:var(--violeta)}
+.af-cmprow .v{font-family:var(--f-mono);font-size:11px;color:var(--dim);
+  font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
+.af-cmprow .me .v{color:var(--oro)}
+.af-cmprow .nb .v{color:var(--violeta)}
+/* --- pestañas internas del panel --- */
+.af-tabs{display:flex;gap:4px;margin-top:14px;background:var(--telon);
+  border:1px solid var(--linea);border-radius:24px;padding:3px}
+.af-tab{flex:1;background:none;border:none;border-radius:20px;padding:6px 8px;
+  cursor:pointer;color:var(--dim);font-family:var(--f-mono);font-size:11px;
+  transition:background .16s,color .16s}
+.af-tab.on{background:var(--oro);color:var(--noche)}
+.af-tab:focus-visible{outline:2px solid var(--oro);outline-offset:2px}
+.af-tabpane{display:none;animation:af-fade .18s ease both}
+.af-tabpane.on{display:block}
+@keyframes af-fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+/* --- descubrimientos sociales (carrusel inferior) --- */
+.af-disc{margin-top:26px}
+.af-disc-head{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.af-disc-head h3{font-family:var(--f-display);font-weight:400;font-size:24px;line-height:1.1}
+.af-disc-head p{font-size:13.5px;color:var(--dim);max-width:70ch}
+.af-disc-nav{margin-left:auto;display:flex;gap:6px}
+.af-disc-nav button{width:34px;height:34px;border-radius:50%;background:var(--telon);
+  border:1px solid var(--linea);color:var(--pantalla);cursor:pointer;font-size:14px;
+  line-height:1;transition:border-color .18s,color .18s}
+.af-disc-nav button:hover:not(:disabled),.af-disc-nav button:focus-visible{
+  border-color:var(--oro);color:var(--oro);outline:none}
+.af-disc-nav button:disabled{opacity:.3;cursor:default}
+.af-disc-row{display:flex;gap:14px;overflow-x:auto;padding:2px 2px 8px;
+  scroll-snap-type:x proximity;scrollbar-width:none;-ms-overflow-style:none;
+  scroll-behavior:smooth}
+.af-disc-row::-webkit-scrollbar{display:none}
+.af-card{flex:0 0 236px;scroll-snap-align:start;text-align:left;cursor:pointer;
+  background:linear-gradient(160deg,var(--telon2),var(--telon));
+  border:1px solid var(--linea);border-radius:14px;padding:0;overflow:hidden;
+  color:var(--pantalla);transition:border-color .18s,transform .18s}
+.af-card:hover{border-color:rgba(245,184,65,.45);transform:translateY(-2px)}
+.af-card:focus-visible{outline:2px solid var(--oro);outline-offset:2px}
+.af-card .plate{height:82px;display:flex;align-items:center;justify-content:center;
+  border-bottom:1px solid var(--linea);position:relative;
+  background:radial-gradient(ellipse at 30% 25%,rgba(143,123,245,.16),transparent 65%)}
+.af-card .plate svg{width:34px;height:34px;stroke:var(--oro);fill:none;
+  stroke-width:1.4;opacity:.75}
+.af-card .plate .badge{position:absolute;top:8px;left:8px;font-family:var(--f-mono);
+  font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;
+  border-radius:20px;border:1px solid var(--linea);background:rgba(16,13,23,.75);
+  color:var(--dim)}
+.af-card .plate .badge.top{border-color:rgba(245,184,65,.5);color:var(--oro)}
+.af-card .body{padding:11px 13px 13px}
+.af-card .t{font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;
+  -webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
+.af-card .gs{font-family:var(--f-mono);font-size:10px;color:var(--dim);margin-top:4px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.af-card .sup{font-family:var(--f-mono);font-size:11px;color:var(--violeta);margin-top:7px}
+.af-card .sup b{color:var(--oro)}
+.af-card .who{font-family:var(--f-mono);font-size:10px;color:var(--dim);margin-top:3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.af-disc-empty{border:1px dashed rgba(168,159,184,.28);border-radius:12px;
+  padding:16px 18px;color:var(--dim);font-size:13.5px;line-height:1.6}
+/* ficha secundaria (no agrega nodos al grafo) */
+.af-sheet{margin-top:14px;border:1px solid rgba(245,184,65,.32);border-radius:14px;
+  padding:18px 20px;background:linear-gradient(160deg,var(--telon2),var(--telon));
+  position:relative;animation:af-fade .18s ease both}
+.af-sheet h4{font-family:var(--f-display);font-weight:400;font-size:22px;margin-bottom:4px}
+.af-sheet .met{font-family:var(--f-mono);font-size:11.5px;color:var(--dim);margin-bottom:10px}
+.af-sheet .x{position:absolute;top:12px;right:12px;width:28px;height:28px;
+  border-radius:8px;background:none;border:1px solid var(--linea);color:var(--dim);
+  cursor:pointer}
+.af-sheet .x:hover{border-color:var(--oro);color:var(--oro)}
+@media (max-width:900px){
+  .af-card{flex:0 0 200px}
+  .af-disc-head h3{font-size:21px}
+}
+@media (prefers-reduced-motion:reduce){
+  .af-tabpane,.af-sheet{animation:none}
+  .af-disc-row{scroll-behavior:auto}
+  .af-card{transition:none}
+}
+
+/* tablet */
+@media (max-width:1180px){
+  .af-grid{grid-template-columns:minmax(0,60fr) minmax(370px,40fr);gap:20px}
+  .af-node text.af-sub{font-size:10.5px}
+}
+/* móvil y pantallas estrechas: grafo arriba, panel debajo sin altura fija */
+@media (max-width:900px){
+  .af-grid{grid-template-columns:1fr;gap:16px}
+  .af-stage{height:clamp(420px,56vh,560px)}
+  .af-panel{height:auto;max-height:none}
+  .af-pbody{overflow:visible;padding:18px 20px 22px}
+  .af-phead{padding:20px 20px 16px}
+  .af-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .af-node text.af-ttl{display:none}
+  .af-node.sel text.af-ttl,.af-node.af-me text.af-ttl{display:block}
+  .af-rolls{margin-left:0}
+  .af-top{gap:8px}
+}
+@media (max-width:700px){
+  .af-shell{width:min(100% - 24px,1500px)}
+}
+@media (max-width:430px){
+  .af-stats{grid-template-columns:1fr}
+  .af-panel h4{font-size:24px}
+}
+@media (prefers-reduced-motion:reduce){
+  .af-node .af-core,.af-edge,.af-node,.af-gate .bar i,
+  .af-pbody,.af-phead,.af-row{transition:none}
+  .af-me .af-halo{animation:none}
+}
+
 @media (max-width:640px){
   .carnet{padding:26px 22px 30px}
   .carnet::before{width:18px;background-size:18px 24px,100% 100%}
@@ -393,6 +679,7 @@ footer b{color:var(--violeta);font-weight:500}
     <p>Cartelera de populares en bloques de 10, barajada para ti. Marca al menos 3 —
     entre más marques, mejor te leemos.</p>
   </div>
+  <div class="af-expand" id="afExpandBanner"></div>
   <div class="toolbar">
     <span class="counter">Seleccionadas: <b id="selCount">0</b> · mínimo 3</span>
     <span class="counter" id="blockInfo"></span>
@@ -412,6 +699,7 @@ footer b{color:var(--violeta);font-weight:500}
     <p>De 0.5 a 5.0, con medias estrellas. Estas calificaciones son el vector
     r del problema de mínimos cuadrados.</p>
   </div>
+  <div class="af-expand" id="afExpandBanner2"></div>
   <div class="rate-list" id="rateList"></div>
   <div class="blockrow">
     <button class="btn ghost" onclick="show('sc-vistas',1)">← Volver a la cartelera</button>
@@ -467,8 +755,19 @@ footer b{color:var(--violeta);font-weight:500}
     <div class="serial" id="cSerial"></div>
   </div>
   <div class="carnet-actions">
+    <button class="btn" id="afOpenBtn" style="display:none"
+            onclick="openAffinity()">Explorar mapa de afinidades ◈</button>
     <button class="btn violet" onclick="downloadCarnet()">Descargar carnet ⭳</button>
     <button class="btn ghost" onclick="restart()">Nueva función ↺</button>
+  </div>
+
+  <!-- desbloqueo del mapa de afinidades (menos de 5 calificaciones) -->
+  <div class="af-gate" id="afGate">
+    <h4>Desbloquea tu <em>mapa de afinidades</em></h4>
+    <p id="afGateText"></p>
+    <div class="bar"><i id="afGateBar"></i></div>
+    <div class="cnt" id="afGateCount"></div>
+    <button class="btn" id="afGateBtn" onclick="startExpand()"></button>
   </div>
 
   <div class="rollo-head">
@@ -493,7 +792,65 @@ footer b{color:var(--violeta);font-weight:500}
   </div>
 </section>
 
+<!-- ══════════ ESCENA 5 · MAPA DE AFINIDADES ══════════ -->
+<section class="scene" id="sc-afinidades">
+ <div class="af-breakout">
+  <div class="af-shell">
+  <div class="af-top">
+    <button class="af-btn" onclick="afBack()">← Volver al resultado</button>
+    <button class="af-btn" onclick="startExpand(3)">Refinar mi perfil ✦</button>
+    <div class="af-rolls" id="afRolls" role="group" aria-label="Rollo activo"></div>
+  </div>
+  <div class="sc-head">
+    <div class="eyebrow" id="afEyebrow">Mapa de afinidades</div>
+    <h2>Tu perfil frente a <em>usuarios reales</em></h2>
+    <p id="afLede"></p>
+  </div>
+  <div class="af-grid">
+    <div class="af-stage" id="afStage">
+      <svg id="afSvg" viewBox="0 0 1040 800" role="application"
+           aria-label="Grafo de afinidades. Tab recorre los nodos, Enter o Espacio selecciona, Escape limpia la selección."
+           onclick="if(event.target.id==='afSvg')afSelect(null)">
+        <defs>
+          <radialGradient id="afPeach"><stop offset="0%" stop-color="#F7B27A" stop-opacity=".5"/><stop offset="100%" stop-color="#F7B27A" stop-opacity="0"/></radialGradient>
+          <radialGradient id="afViolet"><stop offset="0%" stop-color="#8F7BF5" stop-opacity=".45"/><stop offset="100%" stop-color="#8F7BF5" stop-opacity="0"/></radialGradient>
+          <radialGradient id="afGold"><stop offset="0%" stop-color="#F5B841" stop-opacity=".38"/><stop offset="100%" stop-color="#F5B841" stop-opacity="0"/></radialGradient>
+        </defs>
+        <g id="afEdges"></g>
+        <g id="afNodes"></g>
+      </svg>
+      <div class="af-legend" id="afLegend"></div>
+      <div class="af-state" id="afLoad"><div class="reel" style="width:54px;height:54px"></div>
+        <p>Comparando tu perfil latente con los usuarios del dataset…</p></div>
+      <div class="af-state" id="afErr"><p id="afErrMsg"></p>
+        <button class="btn ghost" onclick="afRetry()">Reintentar ↺</button></div>
+      <span class="af-sr" id="afStatus" aria-live="polite"></span>
+    </div>
+    <aside class="af-panel" id="afPanel"></aside>
+  </div>
+  <p class="af-note" id="afNote"></p>
+
+  <section class="af-disc" id="afDisc" hidden>
+    <div class="af-disc-head">
+      <div>
+        <h3>Descubrimientos de perfiles similares</h3>
+        <p>Películas valoradas positivamente por tus vecinos latentes que tú
+          todavía no has calificado. No modifican tu ranking principal.</p>
+      </div>
+      <div class="af-disc-nav">
+        <button id="afDiscPrev" onclick="afDiscScroll(-1)" aria-label="Anteriores">‹</button>
+        <button id="afDiscNext" onclick="afDiscScroll(1)" aria-label="Siguientes">›</button>
+      </div>
+    </div>
+    <div class="af-disc-row" id="afDiscRow"></div>
+    <div id="afSheet"></div>
+  </section>
+  </div>
+ </div>
+</section>
+
 </main>
+
 
 <footer>
   <div class="wrap">
@@ -518,6 +875,12 @@ const S = {
   genres:[], allGenres:[],
   result:null, roll:0, PAGE:10, MAXROLLS:3,
   demo:false,
+  // --- mapa de afinidades ---
+  expand:{on:false,target:0},          // modo ampliación de calificaciones
+  pendingAffinity:false,               // abrir el mapa al terminar
+  af:{sig:null,byRoll:{},neighborIds:[],sel:null,built:-1,metric:"cosine",
+      tab:{movie:0,user:0},
+      available:true,reason:"",minRatings:5},
 };
 
 /* ---------- capa API con fallback demo ---------- */
@@ -536,6 +899,13 @@ const API = {
   async recommend(body){
     if(S.demo) return Demo.recommend(body);
     const r = await fetch("/api/recommend",{method:"POST",
+      headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    if(!r.ok) throw new Error((await r.json()).detail || "Error del servidor");
+    return await r.json();
+  },
+  async affinity(body){
+    if(S.demo) return Demo.affinityGraph(body);
+    const r = await fetch("/api/affinity-graph",{method:"POST",
       headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
     if(!r.ok) throw new Error((await r.json()).detail || "Error del servidor");
     return await r.json();
@@ -705,6 +1075,197 @@ const Demo = (()=>{
       description:"Tus gustos combinan varios estilos, así que tienes un perfil abierto, diverso y dispuesto a descubrir nuevas historias.",
       favorite_genres:body.genres,top_tags:top};
   }
+  /* ---- mapa de afinidades en demo: mismo contrato que /api/affinity-graph ----
+     Población sintética fija (no depende de las notas del usuario), perfiles
+     deterministas y ratings observados; se etiquetan SIEMPRE como demo.      */
+  const DEMO_USERS=200;
+  let DU=null;                                  // se construye al primer uso
+  function buildDemoUsers(){
+    const r=rng(20240517), n=movies.length, out=[];
+    for(let u=0;u<DEMO_USERS;u++){
+      const seeds=[]; while(seeds.length<3) {
+        const s=Math.floor(r()*n); if(!seeds.includes(s)) seeds.push(s); }
+      const p=Array.from({length:K},(_,j)=>
+        seeds.reduce((a,s)=>a+Q[s][j],0)/seeds.length+(r()*2-1)*0.12);
+      const nSeen=18+Math.floor(r()*42), seen=new Set();
+      while(seen.size<nSeen) seen.add(Math.floor(r()*n));
+      const idx=[...seen], sc=idx.map(i=>Q[i].reduce((a,x,j)=>a+x*p[j],0));
+      const lo=Math.min(...sc), hi=Math.max(...sc), sp=(hi-lo)||1;
+      const pos=[];
+      idx.forEach((i,t)=>{
+        const base=0.5+4.5*(sc[t]-lo)/sp+(r()*2-1)*0.45;
+        const rt=Math.min(5,Math.max(0.5,Math.round(base*2)/2));
+        if(rt>=4.0) pos.push({col:i,rating:rt});
+      });
+      pos.sort((a,b)=>a.col-b.col);
+      out.push({row:u,userId:900001+u,p,counts:idx.length,pos});
+    }
+    const varj=Array.from({length:K},(_,j)=>{
+      const m=out.reduce((a,u)=>a+u.p[j],0)/out.length;
+      return out.reduce((a,u)=>a+(u.p[j]-m)**2,0)/out.length;
+    });
+    return {users:out,varj};
+  }
+  const SKIPG=["(no genres listed)","IMAX"];
+  const gsOf=col=>movies[col].genres.split("|").filter(g=>!SKIPG.includes(g));
+  function tasteProfile(pairs){          // pairs: [[col, rating], ...]
+    const w={};
+    pairs.forEach(([col,r])=>{
+      const gs=gsOf(col), val=r-3.0;
+      if(!gs.length||val<=0) return;
+      gs.forEach(g=>w[g]=(w[g]||0)+val/gs.length);
+    });
+    const tot=Object.values(w).reduce((a,b)=>a+b,0);
+    if(tot<=0) return [];
+    return Object.entries(w).sort((a,b)=>(b[1]-a[1])||a[0].localeCompare(b[0]))
+      .map(([g,v])=>({genre:g,weight:+(100*v/tot).toFixed(1)}));
+  }
+  const alphaOf=(v,metric)=>metric==="mahalanobis_diag"
+    ? 1/(1+Math.max(0,v)) : Math.max(v,0);
+  function affinityGraph(body){
+    if(!DU) DU=buildDemoUsers();
+    const MINR=5;
+    const rmap=new Map(Object.entries(body.ratings||{}).map(([k2,v])=>[+k2,v]))
+      ;[...rmap.keys()].forEach(id=>{ if(!(id>=1&&id<=movies.length)) rmap.delete(id); });
+    if(rmap.size<MINR) throw new Error(
+      `El mapa de afinidades necesita al menos ${MINR} películas calificadas `+
+      `(tienes ${rmap.size}).`);
+    const roll=(body.roll||[]).filter(m=>m.movieId>=1&&m.movieId<=movies.length).slice(0,10);
+    if(!roll.length) throw new Error("El rollo activo no trae películas válidas.");
+    const metric=body.metric||"cosine";
+    const p=ridge(rmap,body.lambda_reg??0.1);
+    if(!p) throw new Error("No se pudo estimar el perfil latente.");
+    const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+    const pn=Math.hypot(...p)||1;
+    const value=u=>metric==="mahalanobis_diag"
+      ? Math.sqrt(u.p.reduce((s,x,j)=>s+(x-p[j])**2/(DU.varj[j]+1e-9),0))
+      : dot(u.p,p)/((Math.hypot(...u.p)||1)*pn);
+    let found;
+    const known=(body.neighbor_ids||[]).map(id=>DU.users.find(u=>u.userId===id));
+    if(known.length===5&&known.every(Boolean)) found=known;
+    else{
+      const scored=DU.users.map(u=>({u,v:value(u)}));
+      scored.sort((a,b)=>metric==="mahalanobis_diag"?a.v-b.v:b.v-a.v);
+      found=scored.slice(0,5).map(o=>o.u);
+    }
+    const rollCols=new Set(roll.map(m=>m.movieId-1));
+    const ratedCols=new Set([...rmap.keys()].map(id=>id-1));
+    const likedCols=[...rmap.entries()].filter(([,v])=>v>=4.0).map(([id])=>id-1);
+    const nrm=v=>{const n2=Math.hypot(...v)||1;return v.map(x=>x/n2);};
+    const topList=(body.top||[]).length?body.top
+      :(body.top_ids||[]).map((id,i)=>({movieId:id,rank:i+1,afinidad_relativa:null}));
+    const topRank=new Map(topList.map(t=>[t.movieId,t.rank]));
+    let userTaste=tasteProfile(likedCols.map(c=>[c,rmap.get(c+1)]));
+    let tasteSrc="positive_ratings";
+    if(!userTaste.length){          // respaldo: géneros del top-30 por afinidad
+      userTaste=tasteProfile((topList.length?topList:roll).map(t=>
+        [t.movieId-1,3.0+((t.afinidad_relativa??50)/100)]));
+      tasteSrc="top_recommendations";
+    }
+    const userTopG=userTaste.slice(0,5).map(t=>t.genre);
+    const movies_out=roll.map(m=>{
+      const col=m.movieId-1, q=Q[col], qn=nrm(q);
+      const sims=likedCols.filter(c=>c!==col)
+        .map(c=>({c,sim:dot(nrm(Q[c]),qn)}))
+        .filter(o=>o.sim>0).sort((a,b)=>b.sim-a.sim).slice(0,3)
+        .map(o=>({movieId:o.c+1,title:movies[o.c].title,
+          sim:+o.sim.toFixed(3),your_rating:rmap.get(o.c+1)}));
+      const mm=movies[col];
+      return {movieId:m.movieId,title:mm.title,genres:mm.genres,
+        n_ratings:mm.n_ratings,avg_rating:mm.avg_rating,rank:m.rank,
+        afinidad_relativa:m.afinidad_relativa??null,
+        score:+dot(q,p).toFixed(2),similar_known:sims,
+        taste_matches:gsOf(col).filter(g=>userTopG.includes(g))
+          .map(g=>({genre:g,user_weight:userTaste.find(t=>t.genre===g).weight}))};
+    });
+    const topIds=new Set(body.top_ids||[]);
+    const users=[],edges=[];
+    found.forEach((u,i)=>{
+      const v=value(u), uid=u.userId, id="u:"+uid;
+      const matches=u.pos.filter(o=>likedCols.includes(o.col)).slice(0,8)
+        .map(o=>({movieId:o.col+1,title:movies[o.col].title,
+          your_rating:rmap.get(o.col+1),their_rating:o.rating}));
+      const rollLikes=u.pos.filter(o=>rollCols.has(o.col))
+        .map(o=>({movieId:o.col+1,title:movies[o.col].title,rating:o.rating}));
+      rollLikes.forEach(o=>edges.push({type:"neighbor-movie",source:id,
+        target:"m:"+o.movieId,rating:o.rating}));
+      const lnr=u.pos.filter(o=>!ratedCols.has(o.col))
+        .sort((a,b)=>(b.rating-a.rating)||
+          (movies[b.col].n_ratings-movies[a.col].n_ratings)||
+          (a.col-b.col)).slice(0,5)
+        .map(o=>({movieId:o.col+1,title:movies[o.col].title,
+          genres:movies[o.col].genres,rating:o.rating,
+          in_top:topIds.has(o.col+1)}));
+      const rollIds=new Set(movies_out.map(x=>x.movieId));
+      users.push({id,userId:uid,label:`Usuario demo #${i+1}`,neighbor_rank:i+1,
+        metric_value:+v.toFixed(4),rating_counts:u.counts,n_positive:u.pos.length,
+        matches,roll_likes:rollLikes,liked_not_rated:lnr,
+        taste_profile:tasteProfile(u.pos.map(o=>[o.col,o.rating])),
+        shared_positive_movies:matches.slice(0,5).map(x=>({...x,
+          genres:movies[x.movieId-1].genres,in_roll:rollIds.has(x.movieId)})),
+        roll_positive_movies:rollLikes.map(x=>{
+          const rm=movies_out.find(mm=>mm.movieId===x.movieId);
+          return {...x,rank:rm.rank,afinidad_relativa:rm.afinidad_relativa,
+            genres:rm.genres};}),
+        unseen_positive_movies:lnr.map(x=>({...x,
+          avg_rating:movies[x.movieId-1].avg_rating,
+          n_ratings:movies[x.movieId-1].n_ratings,
+          top30_rank:topRank.get(x.movieId)??null})),
+        supported_recommendations:u.pos.filter(o=>topRank.has(o.col+1))
+          .map(o=>({movieId:o.col+1,title:movies[o.col].title,
+            genres:movies[o.col].genres,rating:o.rating,
+            top30_rank:topRank.get(o.col+1)}))
+          .sort((a,b)=>a.top30_rank-b.top30_rank).slice(0,5),
+        _pos:u.pos});
+      edges.push({type:"user-neighbor",source:"me",target:id,
+        metric_value:+v.toFixed(4),neighbor_rank:i+1,rating_counts:u.counts});
+    });
+    movies_out.forEach(m=>edges.push({type:"user-movie",source:"me",
+      target:"m:"+m.movieId,
+      weight:m.afinidad_relativa!=null?+(m.afinidad_relativa/100).toFixed(4):null}));
+    // descubrimientos sociales: mismas fórmulas que el backend
+    const al=users.map(u=>alphaOf(u.metric_value,metric));
+    const aSum=al.reduce((a,b)=>a+b,0)||1;
+    const cand=new Map();
+    users.forEach((u,i)=>{
+      const an=al[i]/aSum;
+      u._pos.forEach(o=>{
+        if(ratedCols.has(o.col)) return;
+        const d=cand.get(o.col)||{support:0,ratings:[],supporters:[]};
+        d.support+=an*((o.rating-3.0)/2.0);
+        d.ratings.push(o.rating);
+        d.supporters.push({userId:u.userId,label:u.label,id:u.id,
+          neighbor_rank:u.neighbor_rank,rating:o.rating});
+        cand.set(o.col,d);
+      });
+      delete u._pos;
+    });
+    const social=[...cand.entries()].map(([col,d])=>({col,d,
+      score:+dot(Q[col],p).toFixed(2)}))
+      .sort((a,b)=>(b.d.ratings.length-a.d.ratings.length)||
+        (b.d.support-a.d.support)||(b.score-a.score)||
+        (movies[b.col].n_ratings-movies[a.col].n_ratings)||(a.col-b.col))
+      .slice(0,10).map(({col,d,score})=>({
+        movieId:col+1,title:movies[col].title,genres:movies[col].genres,
+        avg_rating:movies[col].avg_rating,n_ratings:movies[col].n_ratings,
+        support_count:d.ratings.length,support_score:+d.support.toFixed(4),
+        neighbor_avg_rating:+(d.ratings.reduce((a,b)=>a+b,0)/d.ratings.length).toFixed(2),
+        supporters:d.supporters.sort((a,b)=>a.neighbor_rank-b.neighbor_rank),
+        user_score:score,top30_rank:topRank.get(col+1)??null}));
+    return {
+      current_user:{id:"me",name:body.name||"",label:body.name||"Tú",
+        n_ratings:rmap.size,k:K,lambda_reg:body.lambda_reg??0.1,
+        roll_index:body.roll_index??0,
+        taste_profile:userTaste,taste_profile_source:tasteSrc},
+      similar_users:users,movies:movies_out,edges,metric,
+      metric_label:metric==="mahalanobis_diag"
+        ? "Distancia Mahalanobis diagonal":"Similitud coseno",
+      metric_better:metric==="mahalanobis_diag"?"lower":"higher",
+      social_discoveries:social,
+      neighbors_reused:found===known,mock:true,
+      n_nodes:1+users.length+movies_out.length,
+    };
+  }
   let shuffled=null;
   return {
     config:()=>({genres:GEN,k:K,n_movies:movies.length,max_genres:5,
@@ -749,12 +1310,13 @@ const Demo = (()=>{
       return {identity:identity(body),recommendations:recs,
         meta:{mode:body.mode,k:K,lambda_reg:0.1,n_total:recs.length}};
     },
+    affinityGraph,
   };
 })();
 
 /* ---------- navegación de escenas ---------- */
 const SCENE_STEP={ "sc-portada":0,"sc-modo":1,"sc-vistas":2,"sc-calificar":2,
-  "sc-generos":2,"sc-revelando":3,"sc-resultado":3 };
+  "sc-generos":2,"sc-revelando":3,"sc-resultado":3,"sc-afinidades":3 };
 function show(id,keepScroll){
   document.querySelectorAll(".scene").forEach(s=>s.classList.remove("on"));
   document.getElementById(id).classList.add("on");
@@ -775,6 +1337,10 @@ window.addEventListener("DOMContentLoaded", async ()=>{
   CFG=await API.config();
   S.allGenres=CFG.genres; S.PAGE=CFG.page_size??10; S.MAXROLLS=CFG.max_rounds??3;
   if(S.demo||CFG.mock) document.getElementById("demoTag").classList.add("on");
+  const am=CFG.affinity_map||{};
+  S.af.available=am.available!==false;
+  S.af.reason=am.reason||""; S.af.metric=am.metric||"cosine";
+  S.af.minRatings=am.min_ratings||5;
   show("sc-portada");
 });
 
@@ -833,6 +1399,7 @@ function toggleMovie(m,el){
 }
 function updateSelCount(){
   document.getElementById("selCount").textContent=S.selected.size;
+  if(S.expand.on){ afExpandGate(); return; }
   document.getElementById("btnToRate").disabled=S.selected.size<3;
 }
 
@@ -840,7 +1407,8 @@ function updateSelCount(){
 const STAR_PATH='<svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.6 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"/></svg>';
 function goRate(){
   const list=document.getElementById("rateList"); list.innerHTML="";
-  [...S.selected.values()].forEach(m=>{
+  const pend=[...S.selected.values()].filter(m=>!S.expand.on||!S.ratings.has(m.movieId));
+  pend.forEach(m=>{
     const row=document.createElement("div"); row.className="rate-item";
     row.dataset.id=m.movieId;
     let stars="";
@@ -883,6 +1451,14 @@ function updateRateGate(){
   const btn=document.getElementById("btnToGenres");
   btn.disabled=!all;
   document.getElementById("errRate").classList.toggle("on",false);
+  if(S.expand.on){                    // ampliación: no se repite el onboarding
+    btn.textContent="Ver mi mapa de afinidades ◈";
+    btn.onclick=finishExpand;
+    btn.disabled=!all||S.ratings.size<S.expand.target;
+    return;
+  }
+  btn.textContent="Continuar →";
+  btn.onclick=()=>show("sc-generos",1);
   if(all){ prepGenresScene("Sala A · paso 3 de 3",
     "Hasta 5. Definen tu identidad cinéfila — la capa explicativa sobre el resultado matemático. Puedes saltarlo.",false); }
 }
@@ -1007,7 +1583,11 @@ function renderResult(){
     S.mode==="genres"?"top por géneros":"cartelera global";
   document.getElementById("finBox").classList.remove("on");
   document.getElementById("rolloActions").style.display="";
-  renderRoll(); show("sc-resultado");
+  renderRoll(); afRenderGate(); show("sc-resultado");
+  if(S.pendingAffinity){          // venía de ampliar el perfil: ese era el destino
+    S.pendingAffinity=false;
+    if(S.ratings.size>=afMinR()) openAffinity();
+  }
 }
 function specBarsHTML(mid,aff){
   // 24 "factores": alturas deterministas por película; se iluminan
@@ -1056,7 +1636,7 @@ function renderRoll(){
 }
 function nextRoll(){
   const totalRolls=Math.ceil(S.result.recommendations.length/S.PAGE);
-  if(S.roll<totalRolls-1){ S.roll++; renderRoll();
+  if(S.roll<totalRolls-1){ S.roll++; renderRoll(); afSyncRolls();
     document.getElementById("recGrid").scrollIntoView({behavior:"smooth"}); }
 }
 function acceptRoll(){
@@ -1071,8 +1651,774 @@ function reopenRolls(){
 function restart(){
   S.mode=null; S.selected.clear(); S.ratings.clear(); S.genres=[];
   S.result=null; S.roll=0; S.offset=0; S.seed=Math.floor(Math.random()*1e9);
+  afReset();
   document.getElementById("movieGrid").innerHTML="";
   show("sc-portada");
+}
+
+/* ============================================================
+   MAPA DE AFINIDADES
+   Grafo fijo de 16 nodos (tú + 5 vecinos latentes + las 10
+   películas del rollo activo). El SVG se construye UNA vez por
+   rollo; seleccionar solo cambia clases y el panel. Los datos se
+   cachean por (firma de calificaciones + métrica) y por rollo:
+   cambiar de rollo no vuelve a buscar vecinos (se envían sus ids).
+   ============================================================ */
+// Única media query de movimiento reducido del módulo (la usan el carrusel
+// de descubrimientos y cualquier desplazamiento programático de esta escena).
+const REDUCED_MOTION=window.matchMedia("(prefers-reduced-motion: reduce)");
+const AF={
+  CX:520, CY:400, R_USR:164, R_MOV:318,   // layout determinista
+  nodes:new Map(),                        // id -> {el,type,d}
+  edges:[],                               // {el,type,a,b}
+  data:null,
+};
+const afMinR=()=>S.af.minRatings||5;
+const afRatingsSig=()=>JSON.stringify(
+  [[...S.ratings.entries()].sort((a,b)=>a[0]-b[0]),S.af.metric]);
+const afRollPage=()=>{
+  const recs=S.result?S.result.recommendations:[];
+  const start=S.roll*S.PAGE;
+  return recs.slice(start,start+S.PAGE).map((r,i)=>({movieId:r.movieId,
+    rank:start+i+1,afinidad_relativa:r.afinidad_relativa??null}));
+};
+function afReset(){
+  S.af.sig=null; S.af.byRoll={}; S.af.neighborIds=[]; S.af.sel=null; S.af.built=-1;
+  S.expand={on:false,target:0}; S.pendingAffinity=false;
+  AF.nodes.clear(); AF.edges=[]; AF.data=null;
+  S.af.tab={movie:0,user:0};
+  const n=document.getElementById("afNodes");
+  if(n){ n.innerHTML=""; document.getElementById("afEdges").innerHTML="";
+         document.getElementById("afDiscRow").innerHTML="";
+         document.getElementById("afSheet").innerHTML="";
+         document.getElementById("afDisc").hidden=true; }
+  afExpandBanner(false);
+}
+
+/* ---------- puerta dentro del resultado ---------- */
+function afRenderGate(){
+  const gate=document.getElementById("afGate"),
+        btn=document.getElementById("afOpenBtn"),
+        have=S.ratings.size, need=Math.max(0,afMinR()-have);
+  if(!S.af.available){                       // artefactos de usuario ausentes
+    btn.style.display="none";
+    gate.classList.add("on");
+    document.getElementById("afGateText").textContent=
+      S.af.reason||"El mapa de afinidades requiere los artefactos de usuario "+
+      "(user_factors.npz y el índice de ratings positivos).";
+    document.getElementById("afGateBar").style.setProperty("--w","0%");
+    document.getElementById("afGateCount").textContent="No disponible en este servidor";
+    document.getElementById("afGateBtn").style.display="none";
+    return;
+  }
+  document.getElementById("afGateBtn").style.display="";
+  if(need===0){
+    gate.classList.remove("on"); btn.style.display="";
+    return;
+  }
+  btn.style.display="none"; gate.classList.add("on");
+  document.getElementById("afGateText").textContent=
+    `Has calificado ${have} de ${afMinR()} películas. Califica ${need} más `+
+    `para comparar tu perfil latente con usuarios reales de MovieLens.`;
+  document.getElementById("afGateBar").style
+    .setProperty("--w",(100*have/afMinR()).toFixed(0)+"%");
+  document.getElementById("afGateCount").textContent=
+    `Progreso ${have} / ${afMinR()} · faltan ${need}`;
+  document.getElementById("afGateBtn").textContent=
+    `Calificar ${need} película${need!==1?"s":""} más →`;
+}
+
+/* ---------- modo ampliación (sin perder nada) ---------- */
+function afExpandBanner(on,txt){
+  ["afExpandBanner","afExpandBanner2"].forEach(id=>{
+    const el=document.getElementById(id);
+    el.classList.toggle("on",!!on);
+    if(on) el.innerHTML=txt;
+  });
+}
+function startExpand(extra){
+  const target=extra?S.ratings.size+extra:afMinR();
+  S.expand={on:true,target};
+  S.pendingAffinity=true;
+  const falta=Math.max(1,target-S.ratings.size);
+  afExpandBanner(true,`<b>Ampliando tu perfil.</b> Conservamos tu nombre, tus `+
+    `géneros y tus ${S.ratings.size} calificación${S.ratings.size!==1?"es":""}. `+
+    `Elige y califica ${falta} película${falta!==1?"s":""} más — no tienes que `+
+    `repetir las anteriores.`);
+  if(!document.getElementById("movieGrid").children.length){ S.offset=0; loadBlock(); }
+  document.getElementById("btnToRate").textContent="Calificar las nuevas →";
+  updateSelCount();
+  show("sc-vistas");
+}
+function afExpandGate(){
+  const fresh=[...S.selected.keys()].filter(id=>!S.ratings.has(id)).length;
+  const need=Math.max(0,S.expand.target-S.ratings.size);
+  document.getElementById("btnToRate").disabled=fresh<need;
+  const falta=Math.max(0,need-fresh);
+  afExpandBanner(true,`<b>Ampliando tu perfil.</b> Nuevas seleccionadas: `+
+    `${fresh} · faltan ${falta} para llegar a ${S.expand.target} `+
+    `calificación${S.expand.target!==1?"es":""}.`);
+}
+function finishExpand(){
+  S.expand={on:false,target:0};
+  afExpandBanner(false);
+  document.getElementById("btnToRate").textContent="Calificar seleccionadas →";
+  S.af.sig=null; S.af.byRoll={}; S.af.neighborIds=[];   // el perfil cambió
+  project();                                           // mismo flujo de siempre
+}
+
+/* ---------- apertura y datos ---------- */
+async function openAffinity(){
+  if(!S.result) return;
+  if(S.ratings.size<afMinR()){ startExpand(); return; }
+  S.resScroll=window.scrollY;
+  show("sc-afinidades");
+  afSyncRolls();
+  document.addEventListener("keydown",afKey);
+  await afLoadRoll();
+}
+function afBack(){
+  document.removeEventListener("keydown",afKey);
+  show("sc-resultado",1);
+  window.scrollTo({top:S.resScroll||0});
+}
+function afRetry(){ afLoadRoll(); }
+async function afLoadRoll(){
+  const load=document.getElementById("afLoad"), err=document.getElementById("afErr");
+  err.classList.remove("on");
+  const sig=afRatingsSig();
+  if(S.af.sig!==sig){ S.af.sig=sig; S.af.byRoll={}; S.af.neighborIds=[]; }
+  let data=S.af.byRoll[S.roll];
+  if(!data){
+    load.classList.add("on");
+    try{
+      data=await API.affinity({
+        name:S.name, ratings:Object.fromEntries(S.ratings),
+        roll:afRollPage(), roll_index:S.roll, lambda_reg:0.1,
+        metric:S.af.metric, neighbor_ids:S.af.neighborIds,
+        top_ids:S.result.recommendations.map(r=>r.movieId),
+        top:S.result.recommendations.map((r,i)=>({movieId:r.movieId,rank:i+1,
+          afinidad_relativa:r.afinidad_relativa??null})),
+      });
+      S.af.byRoll[S.roll]=data;
+      S.af.neighborIds=data.similar_users.map(u=>u.userId);
+    }catch(e){
+      load.classList.remove("on");
+      document.getElementById("afErrMsg").textContent=e.message;
+      err.classList.add("on");
+      document.getElementById("afPanel").innerHTML=
+        `<div class="eti">Sin datos</div><h4>No se pudo construir el mapa</h4>
+         <p class="dim">${esc(e.message)}</p>`;
+      return;
+    }
+    load.classList.remove("on");
+  }
+  AF.data=data;
+  afBuildGraph();
+  afHeader();
+  afRenderDiscoveries();
+  afSelect(null);
+}
+
+/* ---------- construcción del grafo (una vez por rollo) ---------- */
+const afPos=(r,i,n,off)=>{
+  const a=(-90+off+i*360/n)*Math.PI/180;
+  return {x:AF.CX+r*Math.cos(a), y:AF.CY+r*Math.sin(a), a};
+};
+const afCut=(t,n)=>{const s=t.replace(/\s*\(\d{4}\)\s*$/,"");
+  return s.length>n?s.slice(0,n-1)+"…":s;};
+const afYear=t=>{const m=/\((\d{4})\)\s*$/.exec(t);return m?m[1]:"";};
+const AF_USER_ICON='<path d="M0-5.6a3.8 3.8 0 1 1 0 7.6 3.8 3.8 0 0 1 0-7.6M-6.6 10.2c.6-3.6 3.3-5.6 6.6-5.6s6 2 6.6 5.6z" fill="var(--noche)" opacity=".85"/>';
+const AF_FILM_ICON='<path d="M-7.2-5.4h14.4v10.8h-14.4z" fill="none" stroke="var(--oro)" stroke-width="1.2" opacity=".75"/><path d="M-7.2-1.8h14.4M-3.6-5.4v10.8M3.6-5.4v10.8" stroke="var(--oro)" stroke-width=".8" opacity=".5"/>';
+function afBuildGraph(){
+  const D=AF.data, gN=document.getElementById("afNodes"),
+        gE=document.getElementById("afEdges");
+  AF.nodes.clear(); AF.edges=[];
+  const pos=new Map();
+  pos.set("me",{x:AF.CX,y:AF.CY});
+  D.similar_users.forEach((u,i)=>pos.set(u.id,afPos(AF.R_USR,i,Math.max(1,D.similar_users.length),36)));
+  D.movies.forEach((m,i)=>pos.set("m:"+m.movieId,afPos(AF.R_MOV,i,Math.max(1,D.movies.length),0)));
+
+  // aristas primero (quedan debajo de los nodos)
+  const ws=D.movies.map(m=>m.afinidad_relativa??0);
+  const wmin=Math.min(...ws), wmax=Math.max(...ws), wsp=(wmax-wmin)||1;
+  gE.innerHTML=D.edges.map((e,i)=>{
+    const A=pos.get(e.source), B=pos.get(e.target);
+    if(!A||!B) return "";
+    let cls="af-edge", st="";
+    if(e.type==="user-movie"){
+      const m=D.movies.find(x=>"m:"+x.movieId===e.target);
+      const w=m&&m.afinidad_relativa!=null
+        ? 0.9+2.1*((m.afinidad_relativa-wmin)/wsp) : 1;
+      st=`stroke="var(--oro)" stroke-width="${(w*1.15).toFixed(2)}" opacity=".22"`;
+    }else if(e.type==="user-neighbor"){
+      st=`stroke="var(--violeta)" stroke-width="${(2.6-0.22*e.neighbor_rank).toFixed(2)}" opacity=".3"`;
+    }else{
+      cls+=" hidden";
+      st=`stroke="#C7B8FF" stroke-width="1.4" stroke-dasharray="6 6" opacity="0"`;
+    }
+    return `<line class="${cls}" data-i="${i}" x1="${A.x.toFixed(1)}" y1="${A.y.toFixed(1)}"
+      x2="${B.x.toFixed(1)}" y2="${B.y.toFixed(1)}" ${st} stroke-linecap="round"/>`;
+  }).join("");
+  [...gE.children].forEach(el=>{
+    const e=D.edges[+el.dataset.i];
+    AF.edges.push({el,type:e.type,a:e.source,b:e.target});
+  });
+
+  // nodos
+  const parts=[];
+  D.movies.forEach((m,i)=>{
+    const p=pos.get("m:"+m.movieId), out=p.y<AF.CY-40?-40:(p.y>AF.CY+40?40:36);
+    const aff=m.afinidad_relativa!=null?`${m.afinidad_relativa.toFixed(1)}% de afinidad relativa`:"sin afinidad relativa en este modo";
+    parts.push(`<g class="af-node af-movie" data-id="m:${m.movieId}" role="button" tabindex="0"
+      aria-label="${esc(m.title)}, posición ${m.rank} del ranking, ${aff}"
+      transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)})">
+      <circle class="af-halo" r="30" fill="url(#afGold)"/>
+      <circle class="af-core" r="18" fill="var(--noche)" stroke="var(--oro)" stroke-width="2"/>
+      <g class="af-core">${AF_FILM_ICON}</g>
+      <text class="af-sub" y="${out>0?out-18:out+4}">#${m.rank}</text>
+      <text class="af-ttl" y="${out>0?out:out+20}">${esc(afCut(m.title,22))}</text>
+    </g>`);
+  });
+  D.similar_users.forEach(u=>{
+    const p=pos.get(u.id);
+    parts.push(`<g class="af-node af-user" data-id="${u.id}" role="button" tabindex="0"
+      aria-label="${esc(u.label)}, vecino latente número ${u.neighbor_rank}, ${esc(D.metric_label)} ${u.metric_value}, ${u.rating_counts} calificaciones"
+      transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)})">
+      <circle class="af-halo" r="38" fill="url(#afViolet)"/>
+      <circle class="af-core" r="23" fill="var(--violeta)" stroke="#C7B8FF" stroke-width="1.6"/>
+      <g class="af-core">${AF_USER_ICON}</g>
+      <text class="af-ttl" y="42">${esc(u.label)}</text>
+      <text class="af-sub" y="59">#${u.neighbor_rank} · ${u.metric_value}</text>
+    </g>`);
+  });
+  const me=D.current_user;
+  parts.push(`<g class="af-node af-me" data-id="me" role="button" tabindex="0"
+    aria-label="Tú, ${esc(me.label)}, ${me.n_ratings} películas calificadas"
+    transform="translate(${AF.CX},${AF.CY})">
+    <circle class="af-halo" r="62" fill="url(#afPeach)"/>
+    <circle class="af-core" r="33" fill="#F2A96B" stroke="var(--oro)" stroke-width="2.4"/>
+    <text y="7" style="font-weight:700;fill:var(--noche);font-size:20px">${esc((me.label||"T")[0].toUpperCase())}</text>
+    <text class="af-ttl" y="56">${esc(afCut(me.label,16))}</text>
+  </g>`);
+  gN.innerHTML=parts.join("");
+  [...gN.children].forEach(el=>{
+    const id=el.dataset.id;
+    const d=id==="me"?D.current_user
+      :id.startsWith("u:")?D.similar_users.find(u=>u.id===id)
+      :D.movies.find(m=>"m:"+m.movieId===id);
+    AF.nodes.set(id,{el,type:id==="me"?"me":id.startsWith("u:")?"user":"movie",d});
+    el.addEventListener("click",ev=>{ev.stopPropagation();afSelect(id);});
+    el.addEventListener("keydown",ev=>{
+      if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();afSelect(id);}});
+  });
+  S.af.built=S.roll;
+  afLegend();
+}
+function afLegend(){
+  const D=AF.data;
+  document.getElementById("afLegend").innerHTML=`
+    <span><i style="background:#F2A96B"></i>tú</span>
+    <span><i style="background:var(--violeta)"></i>vecinos latentes (5)</span>
+    <span><i style="background:var(--oro)"></i>películas del rollo (10)</span>
+    <span><span class="ln v"></span>cercanía en U</span>
+    <span><span class="ln"></span>afinidad relativa</span>
+    <span><span class="ln d"></span>calificó ≥ 4.0</span>`;
+  document.getElementById("afNote").innerHTML=
+    `<b>Cómo se calcula.</b> Tu perfil <b>p<sub>u</sub></b> sale del mismo ridge
+     que ya genera tus recomendaciones (k=${D.current_user.k}, λ=${D.current_user.lambda_reg});
+     los vecinos se buscan comparando p<sub>u</sub> contra las filas reales de
+     <b>U<sub>k</sub></b> con <b>${esc(D.metric_label.toLowerCase())}</b>
+     (${D.metric_better==="higher"?"más alto es más cercano":"más bajo es más cercano"}).
+     Las líneas punteadas son calificaciones observadas de ≥ 4.0, no predicciones:
+     nadie "te recomienda" nada. El mapa no recalcula el ranking — usa exactamente
+     las ${D.movies.length} películas del rollo ${D.current_user.roll_index+1}.
+     ${D.mock?"Estos perfiles provienen de artefactos de demostración y se identifican como tales.":""}`;
+}
+function afHeader(){
+  const D=AF.data;
+  document.getElementById("afEyebrow").textContent=
+    `Mapa de afinidades · ${D.n_nodes} nodos · ${D.metric_label}`;
+  document.getElementById("afLede").textContent=
+    `Tú en el centro, los ${D.similar_users.length} perfiles más cercanos a tu vector `+
+    `latente en el anillo interior y las ${D.movies.length} películas del rollo `+
+    `${D.current_user.roll_index+1} en el exterior. Toca cualquier nodo para ver la evidencia.`;
+}
+
+/* ---------- selector de rollo ---------- */
+function afSyncRolls(){
+  const box=document.getElementById("afRolls");
+  if(!box||!S.result) return;
+  const total=Math.max(1,Math.ceil(S.result.recommendations.length/S.PAGE));
+  box.innerHTML=Array.from({length:total},(_,i)=>
+    `<button class="af-roll ${i===S.roll?"on":""}" aria-pressed="${i===S.roll}"
+      onclick="afSetRoll(${i})">Rollo ${i+1}</button>`).join("");
+}
+async function afSetRoll(i){
+  if(i===S.roll) return;
+  S.roll=i;
+  renderRoll();                      // el resultado queda sincronizado
+  afSyncRolls();
+  await afLoadRoll();                // vecinos reutilizados, solo cambian películas
+  document.getElementById("afStatus").textContent=`Rollo ${i+1} activo`;
+}
+
+/* ---------- selección (sin reconstruir el SVG) ---------- */
+function afRelated(id){
+  const D=AF.data, rel=new Set([id]), on=new Set();
+  D.edges.forEach((e,i)=>{
+    if(e.type==="neighbor-movie"){
+      if(e.source===id||e.target===id){ on.add(i); rel.add(e.source); rel.add(e.target); }
+    }else if(e.source===id||e.target===id){
+      on.add(i); rel.add(e.source); rel.add(e.target);
+    }
+  });
+  if(id==="me"){                     // "tú": estructura base, sin las punteadas
+    D.edges.forEach((e,i)=>{ if(e.type==="neighbor-movie") on.delete(i); });
+  }
+  return {rel,on};
+}
+function afSelect(id){
+  const stage=document.getElementById("afStage");
+  S.af.sel=id;
+  if(!id){
+    stage.classList.remove("has-sel");
+    AF.nodes.forEach(n=>n.el.classList.remove("sel","rel"));
+    AF.edges.forEach(e=>e.el.classList.remove("on"));
+    afPanelEmpty();
+    return;
+  }
+  const {rel,on}=afRelated(id);
+  stage.classList.add("has-sel");
+  AF.nodes.forEach((n,nid)=>{
+    n.el.classList.toggle("sel",nid===id);
+    n.el.classList.toggle("rel",nid!==id&&rel.has(nid));
+  });
+  AF.edges.forEach((e,i)=>e.el.classList.toggle("on",on.has(i)));
+  afPanel(id);
+  const n=AF.nodes.get(id);
+  document.getElementById("afStatus").textContent="Seleccionado: "+
+    (n.type==="movie"?n.d.title:n.type==="user"?n.d.label:"tu perfil");
+}
+function afKey(e){ if(e.key==="Escape") afSelect(null); }
+
+/* ---------- panel contextual ----------
+   Estructura común: .af-phead (cabecera fija) + .af-pbody (cuerpo
+   desplazable). Las pestañas solo alternan la clase .on de paneles ya
+   construidos: no hay re-render, ni peticiones, ni reconstrucción del SVG. */
+function afHead(eti,title,met,stats){
+  return `<div class="af-phead">
+    <div class="eti">${eti}</div>
+    <h4>${title}</h4>
+    ${met?`<div class="met">${met}</div>`:""}
+    ${stats?`<div class="af-stats">${stats}</div>`:""}
+  </div>`;
+}
+function afStat(k,v,violet){
+  return `<div class="af-stat${violet?" v-vi":""}">
+    <span class="k">${k}</span><span class="v">${v}</span></div>`;
+}
+function afSwap(html){
+  const box=document.getElementById("afPanel");
+  box.classList.add("swap");
+  box.innerHTML=html;
+  const body=box.querySelector(".af-pbody");
+  if(body) body.scrollTop=0;
+  requestAnimationFrame(()=>box.classList.remove("swap"));
+}
+/* pestañas: cambian visibilidad, nada más */
+function afTabs(kind,labels){
+  const cur=S.af.tab[kind]||0;
+  return `<div class="af-tabs" role="tablist">${labels.map((l,i)=>
+    `<button class="af-tab ${i===cur?"on":""}" role="tab" aria-selected="${i===cur}"
+      onclick="afTab('${kind}',${i})">${l}</button>`).join("")}</div>`;
+}
+function afPane(kind,i,html){
+  const cur=S.af.tab[kind]||0;
+  return `<div class="af-tabpane ${i===cur?"on":""}" data-pane="${kind}-${i}">${html}</div>`;
+}
+function afTab(kind,i){
+  S.af.tab[kind]=i;
+  const box=document.getElementById("afPanel");
+  box.querySelectorAll(".af-tab").forEach((b,j)=>{
+    b.classList.toggle("on",j===i); b.setAttribute("aria-selected",j===i);});
+  box.querySelectorAll(`.af-tabpane[data-pane^="${kind}-"]`).forEach(p=>
+    p.classList.toggle("on",p.dataset.pane===`${kind}-${i}`));
+  const body=box.querySelector(".af-pbody");
+  if(body) body.scrollTop=0;
+}
+/* barras de gusto: P(g) = 100·w(g)/Σw, peso relativo dentro de lo positivo */
+function afBars(list,violet,n){
+  const top=(list||[]).slice(0,n||5);
+  if(!top.length) return "";
+  const max=Math.max(...top.map(t=>t.weight))||1;
+  return `<div class="af-bars">${top.map(t=>
+    `<div class="af-bar${violet?" vi":""}" title="Peso relativo dentro de las calificaciones positivas">
+      <span class="g">${esc(t.genre)}</span><span class="p">${t.weight.toFixed(1)}%</span>
+      <span class="track"><i style="--w:${(100*t.weight/max).toFixed(1)}%"></i></span>
+    </div>`).join("")}</div>`;
+}
+function afCompare(mine,theirs,label){
+  const w=l=>new Map((l||[]).map(t=>[t.genre,t.weight]));
+  const A=w(mine), B=w(theirs);
+  const gen=[...new Set([...A.keys(),...B.keys()])]
+    .sort((a,b)=>((B.get(b)||0)+(A.get(b)||0))-((B.get(a)||0)+(A.get(a)||0)))
+    .slice(0,5);
+  if(!gen.length) return "";
+  const max=Math.max(1,...gen.map(g=>Math.max(A.get(g)||0,B.get(g)||0)));
+  return `<div class="af-cmp">${gen.map(g=>{
+    const a=A.get(g)||0, b=B.get(g)||0;
+    return `<div class="af-cmprow"><div class="g">${esc(g)}</div>
+      <div class="pair me"><span class="who">Tú</span>
+        <span class="track"><i style="--w:${(100*a/max).toFixed(1)}%"></i></span>
+        <span class="v">${a.toFixed(1)}%</span></div>
+      <div class="pair nb"><span class="who">${esc(label)}</span>
+        <span class="track"><i style="--w:${(100*b/max).toFixed(1)}%"></i></span>
+        <span class="v">${b.toFixed(1)}%</span></div></div>`;}).join("")}</div>
+    <p class="af-barnote">Las barras comparan el peso relativo de cada género dentro
+    de las calificaciones positivas de cada perfil. No es un porcentaje de
+    compatibilidad.</p>`;
+}
+function afPanelEmpty(){
+  const D=AF.data;
+  afSwap(
+    afHead("Panel contextual","Explora tu vecindad latente",
+      `${D.n_nodes} nodos · ${D.metric_label} · rollo ${D.current_user.roll_index+1}`,
+      afStat("tu perfil",`1 <small>· ${D.current_user.n_ratings} notas</small>`)+
+      afStat("vecinos",`${D.similar_users.length} <small>· ${D.mock?"demo":"reales"}</small>`,true)+
+      afStat("películas",`${D.movies.length} <small>· del rollo</small>`)+
+      afStat("métrica",`${D.metric==="cosine"?"coseno":"mahal."}`,true))+
+    `<div class="af-pbody">
+      <h5>Cómo se lee el mapa</h5>
+      <div class="af-block">
+        <span class="bh">Centro · tú</span>
+        Tu perfil latente p<sub>u</sub>, estimado con el mismo ridge que genera
+        tus recomendaciones.
+      </div>
+      <div class="af-block social">
+        <span class="bh">Anillo interior · ${D.similar_users.length} vecinos latentes</span>
+        Los perfiles ${D.mock?"de demostración":"reales de MovieLens"} más cercanos
+        a p<sub>u</sub>. Al tocarlos verás su perfil de gustos, en qué coinciden
+        contigo y qué les gustó que tú aún no calificaste.
+      </div>
+      <div class="af-block model">
+        <span class="bh">Anillo exterior · ${D.movies.length} películas</span>
+        Las del rollo ${D.current_user.roll_index+1}, en su orden del ranking. Al
+        tocarlas se abre su evidencia: posición, afinidad, score SVD, películas
+        tuyas latentemente parecidas y vecinos que las calificaron.
+      </div>
+      <h5>Las líneas</h5>
+      <ul>
+        <li><span class="vi">Violeta continua</span> · cercanía entre tu perfil y
+          un vecino en el espacio de U<sub>k</sub>.</li>
+        <li><b>Ámbar</b> · afinidad relativa de una película dentro de tu ranking;
+          el grosor la refleja.</li>
+        <li><span class="vi">Punteada</span> · un vecino calificó esa película con
+          <b>4.0 o más</b>. Es un rating observado, no una predicción.</li>
+      </ul>
+      <h5>${esc(D.metric_label)}</h5>
+      <p class="dim">${D.metric==="cosine"
+        ? "Mide el ángulo entre tu vector latente y el de cada usuario: 1.0 es "+
+          "misma dirección de gustos, 0 es sin relación. No depende de cuánto "+
+          "califique cada quien, solo de hacia dónde apuntan sus preferencias."
+        : "Distancia entre vectores latentes ponderando cada factor por su "+
+          "varianza: más bajo es más cercano. Los factores poco variables pesan más."}</p>
+      <p class="dim" style="margin-top:10px">Toca cualquier nodo — o recórrelos con
+      Tab y Enter. Escape limpia la selección.</p>
+    </div>`);
+}
+function afMovieLink(mid,title){
+  return AF.nodes.has("m:"+mid)
+    ? `<button class="af-link" onclick="afSelect('m:${mid}')">${esc(title)}</button>`
+    : esc(title);
+}
+function afUserLink(u){
+  return `<button class="af-link vi" onclick="afSelect('${u.id}')">${esc(u.label)}</button>`;
+}
+function afMovieRow(mid,title,meta,violet){
+  const inMap=AF.nodes.has("m:"+mid);
+  return `<button class="af-row${violet?" vi":""}${inMap?"":" static"}"
+    ${inMap?`onclick="afSelect('m:${mid}')"`:"disabled"}>
+    ${esc(title)}${meta?`<span class="rmeta">${meta}</span>`:""}</button>`;
+}
+const afGen3=g=>esc((g||"").split("|").slice(0,3).join(" · "));
+function afPanel(id){
+  const n=AF.nodes.get(id);
+  if(n.type==="movie") afPanelMovie(n.d);
+  else if(n.type==="user") afPanelUser(n.d);
+  else afPanelMe(AF.data.current_user);
+}
+/* ---------- película: Resumen · Por qué · Vecinos ---------- */
+function afPanelMovie(m){
+  const D=AF.data, y=afYear(m.title);
+  const who=D.similar_users.filter(u=>u.roll_likes.some(x=>x.movieId===m.movieId));
+  const head=afHead(
+    `Película · #${m.rank} del ranking`,
+    esc(m.title.replace(/\s*\(\d{4}\)\s*$/,"")),
+    `${y?y+" · ":""}${esc(m.genres.split("|").join(" · "))}`,
+    afStat("afinidad relativa", m.afinidad_relativa!=null
+      ? `${m.afinidad_relativa.toFixed(1)}<small>%</small>`
+      : `<small>no aplica</small>`)+
+    afStat("score SVD", m.score.toFixed(2))+
+    afStat("promedio global", `${m.avg_rating.toFixed(2)}<small> ★</small>`)+
+    afStat("votos", m.n_ratings.toLocaleString("es-CO")));
+  const resumen=`
+    <ul>
+      <li>Posición dentro del rollo ${D.current_user.roll_index+1}:
+        <b>${((m.rank-1)%S.PAGE)+1}</b> de ${D.movies.length}</li>
+      <li>Posición global en tu top 30: <b>#${m.rank}</b></li>
+      <li>Afinidad relativa: ${m.afinidad_relativa!=null
+        ? `<b>${m.afinidad_relativa.toFixed(1)}%</b> dentro del ranking`
+        : `<span class="dim">no aplica en este modo</span>`}</li>
+      <li>Score SVD (q·p<sub>u</sub>): <b>${m.score.toFixed(2)}</b></li>
+      <li>Géneros: ${esc(m.genres.split("|").join(", "))}</li>
+      <li>Promedio global: <b>${m.avg_rating.toFixed(2)}</b> ·
+        ${m.n_ratings.toLocaleString("es-CO")} votos</li>
+    </ul>
+    <p class="af-barnote">La afinidad relativa ordena tu ranking; no es una
+    probabilidad ni una nota predicha.</p>`;
+  const porque=`
+    <h5 style="margin-top:0">¿Por qué te la recomendamos?</h5>
+    <div class="af-block model"><span class="bh">Evidencia del modelo</span>
+      Ocupa la posición <b>#${m.rank}</b> del ranking${m.afinidad_relativa!=null
+        ? ` y presenta una afinidad relativa de <b>${m.afinidad_relativa.toFixed(1)}%</b>`
+        : ""}. Score SVD ${m.score.toFixed(2)} = q·p<sub>u</sub>, el mismo valor con
+      el que se ordenó tu rollo.</div>
+    <div class="af-block"><span class="bh">Películas tuyas relacionadas</span>
+      ${m.similar_known.length
+        ? `Comparte patrones latentes con películas que calificaste positivamente:<br>`+
+          m.similar_known.map(s=>
+            `${afMovieLink(s.movieId,s.title)} — tu nota <b>${s.your_rating.toFixed(1)}</b>
+             <span class="rmeta" style="display:inline">· similitud latente
+             ${s.sim.toFixed(3)}</span>`).join("<br>")
+        : `<span class="dim">No encontramos películas tuyas cercanas a esta en el
+           espacio latente.</span>`}</div>
+    <div class="af-block"><span class="bh">Coincidencia con tu perfil de gustos</span>
+      ${(m.taste_matches||[]).length
+        ? `Coincide con ${m.taste_matches.length===1?"uno":m.taste_matches.length===2?"dos":m.taste_matches.length}
+           de tus géneros con mayor peso: `+
+          m.taste_matches.map(t=>`<b>${esc(t.genre)}</b> (${t.user_weight.toFixed(1)}%)`).join(" y ")+
+          `. Es una descripción de tu evidencia positiva, no una descomposición del score.`
+        : `<span class="dim">Sus géneros no están entre los cinco de mayor peso en
+           tu perfil.</span>`}</div>`;
+  const vecinos=`
+    ${who.length
+      ? who.map(u=>{
+          const r=u.roll_likes.find(x=>x.movieId===m.movieId).rating;
+          return `<button class="af-row vi" onclick="afSelect('${u.id}')">${esc(u.label)}
+            <span class="rmeta">vecino #${u.neighbor_rank} · la calificó con
+            <b>${r.toFixed(1)}</b> · ${esc(D.metric_label.toLowerCase())}
+            ${u.metric_value.toFixed(4)}</span></button>`;}).join("")+
+        `<p class="af-barnote">Ratings observados en el dataset, no predicciones.</p>`
+      : `<div class="af-empty">Ninguno de tus cinco vecinos latentes tiene una
+         valoración positiva observada para esta película. La ausencia de dato no
+         significa rechazo.</div>`}`;
+  afSwap(head+afTabs("movie",["Resumen","Por qué","Vecinos"])+
+    `<div class="af-pbody">
+      ${afPane("movie",0,resumen)}
+      ${afPane("movie",1,porque)}
+      ${afPane("movie",2,vecinos)}
+    </div>`);
+}
+/* ---------- vecino: Resumen · En común · Descubrir ---------- */
+function afPanelUser(u){
+  const D=AF.data;
+  const conf=D.metric_better==="higher"?"más alto = más cerca":"más bajo = más cerca";
+  const head=afHead(
+    `Vecino latente #${u.neighbor_rank}${D.mock?" · demo":""}`,
+    esc(u.label),
+    `${esc(D.metric_label)} · ${conf}`,
+    afStat(D.metric==="cosine"?"similitud coseno":"distancia mahal.",
+      u.metric_value.toFixed(4),true)+
+    afStat("vecino", `#${u.neighbor_rank}<small> de ${D.similar_users.length}</small>`,true)+
+    afStat("calificaciones", u.rating_counts.toLocaleString("es-CO"))+
+    afStat("positivas ≥ 4.0", u.n_positive.toLocaleString("es-CO")));
+  const resumen=`
+    <h5 style="margin-top:0">Su perfil de gustos</h5>
+    ${(u.taste_profile||[]).length
+      ? afBars(u.taste_profile,true)+
+        `<p class="af-barnote">Peso relativo dentro de sus calificaciones positivas.</p>`
+      : `<div class="af-empty">Este perfil no tiene calificaciones ≥ 4.0 en los
+         datos disponibles.</div>`}
+    <h5>Comparación con tu perfil</h5>
+    ${afCompare(D.current_user.taste_profile,u.taste_profile,u.label)}`;
+  const comun=`
+    <h5 style="margin-top:0">Gustos compartidos</h5>
+    ${u.shared_positive_movies.length
+      ? u.shared_positive_movies.map(x=>afMovieRow(x.movieId,x.title,
+          `tú <b>${x.your_rating.toFixed(1)}</b> · este perfil
+           <b>${x.their_rating.toFixed(1)}</b> · ${afGen3(x.genres)}`,true)).join("")
+      : `<div class="af-empty">No hay películas calificadas positivamente por ambos
+         dentro de los datos disponibles.</div>`}
+    <h5>Coincidencias contigo</h5>
+    <ul><li>${u.shared_positive_movies.length} película${u.shared_positive_movies.length!==1?"s":""}
+      con nota ≥ 4.0 de los dos.</li></ul>
+    <h5>Del rollo actual le gustaron</h5>
+    ${u.roll_positive_movies.length
+      ? u.roll_positive_movies.map(x=>afMovieRow(x.movieId,x.title,
+          `#${x.rank} del ranking · su nota <b>${x.rating.toFixed(1)}</b>`+
+          (x.afinidad_relativa!=null
+            ? ` · tu afinidad ${x.afinidad_relativa.toFixed(1)}%`:""))).join("")+
+        `<p class="af-barnote">Estas filas explican las líneas punteadas del grafo.</p>`
+      : `<div class="af-empty">No calificó ninguna de las ${D.movies.length}
+         películas de este rollo.</div>`}`;
+  const descubrir=`
+    <h5 style="margin-top:0">Le gustaron y tú no las has calificado aún</h5>
+    ${u.unseen_positive_movies.length
+      ? u.unseen_positive_movies.map(x=>afMovieRow(x.movieId,x.title,
+          `su nota <b>${x.rating.toFixed(1)}</b> · ${afGen3(x.genres)}`+
+          (x.avg_rating!=null?` · promedio ${x.avg_rating.toFixed(2)}`:"")+
+          (x.top30_rank?` <span class="af-tag">top 30 · #${x.top30_rank}</span>`:""))).join("")+
+        `<p class="af-barnote">Películas que este perfil valoró positivamente y tú
+         todavía no calificaste.</p>`
+      : `<div class="af-empty">No hay películas suyas fuera de las que ya
+         calificaste.</div>`}
+    <h5>Respaldadas por este perfil</h5>
+    ${u.supported_recommendations.length
+      ? u.supported_recommendations.map(x=>afMovieRow(x.movieId,x.title,
+          `#${x.top30_rank} de tu top 30 · su nota <b>${x.rating.toFixed(1)}</b> ·
+           ${afGen3(x.genres)}`)).join("")+
+        `<p class="af-barnote">Películas de tu ranking actual que este perfil también
+         valoró positivamente.</p>`
+      : `<div class="af-empty">No hay películas de tu top 30 con una valoración
+         positiva observada de este perfil.</div>`}`;
+  afSwap(head+afTabs("user",["Resumen","En común","Descubrir"])+
+    `<div class="af-pbody">
+      ${afPane("user",0,resumen)}
+      ${afPane("user",1,comun)}
+      ${afPane("user",2,descubrir)}
+    </div>`);
+}
+/* ---------- tú ---------- */
+function afPanelMe(me){
+  const D=AF.data;
+  const head=afHead("Tu perfil latente", esc(me.label),
+    `${me.n_ratings} calificaciones · k=${me.k} · λ=${me.lambda_reg}`,
+    afStat("calificaciones", me.n_ratings)+
+    afStat("dimensión k", me.k)+
+    afStat("lambda", me.lambda_reg)+
+    afStat("rollo", `${me.roll_index+1}<small> de ${Math.max(1,Math.ceil(
+      S.result.recommendations.length/S.PAGE))}</small>`));
+  const src=me.taste_profile_source==="positive_ratings"
+    ? "Perfil basado en tus calificaciones positivas."
+    : "Perfil estimado desde tus recomendaciones.";
+  afSwap(head+`<div class="af-pbody">
+    <h5 style="margin-top:0">Tu perfil de gustos</h5>
+    ${(me.taste_profile||[]).length
+      ? afBars(me.taste_profile)+
+        `<p class="af-barnote">${src} Peso relativo dentro de esa evidencia
+         (los cinco géneros de mayor peso; la distribución completa suma 100 %).</p>`
+      : `<div class="af-empty">Todavía no hay evidencia suficiente para estimar
+         tu perfil de gustos.</div>`}
+    <h5>Configuración</h5>
+    <ul>
+      <li>Métrica de vecinos: <b>${esc(D.metric_label)}</b>
+        <span class="af-tag">${D.metric}</span></li>
+      <li>Perfil estimado con ridge sobre ${me.n_ratings} calificaciones y
+        comparado contra las filas de U<sub>k</sub>.</li>
+    </ul>
+    <h5>Tus vecinos latentes</h5>
+    ${D.similar_users.map(u=>
+      `<button class="af-row vi" onclick="afSelect('${u.id}')">${esc(u.label)}
+        <span class="rmeta">#${u.neighbor_rank} · ${esc(D.metric_label.toLowerCase())}
+        <b>${u.metric_value.toFixed(4)}</b> ·
+        ${u.rating_counts.toLocaleString("es-CO")} calificaciones</span></button>`).join("")}
+    <h5>Tu rollo actual · ${D.movies.length} películas</h5>
+    ${D.movies.map(m=>afMovieRow(m.movieId,m.title,
+      `#${m.rank}${m.afinidad_relativa!=null
+        ? ` · <b>${m.afinidad_relativa.toFixed(1)}%</b> de afinidad`:""}`)).join("")}
+    <div class="af-block social" style="margin-top:20px">
+      <span class="bh">Nota</span>
+      La comparación mejora a medida que agregas más calificaciones.
+      <button class="btn" style="margin-top:12px" onclick="startExpand(3)">Refinar mi perfil ✦</button>
+    </div>
+  </div>`);
+}
+
+/* ---------- descubrimientos de perfiles similares (carrusel) ---------- */
+const AF_PLATE='<svg viewBox="0 0 32 32"><rect x="4" y="7" width="24" height="18" rx="2"/><path d="M4 13h24M10 7v18M22 7v18"/></svg>';
+function afRenderDiscoveries(){
+  const D=AF.data, sec=document.getElementById("afDisc"),
+        row=document.getElementById("afDiscRow");
+  document.getElementById("afSheet").innerHTML="";
+  const list=D.social_discoveries||[];
+  sec.hidden=false;
+  if(!list.length){
+    row.innerHTML=`<div class="af-disc-empty">Tus cinco vecinos latentes no tienen
+      valoraciones positivas observadas fuera de las películas que ya calificaste.
+      Con más calificaciones tuyas o vecinos con más historial aparecerán
+      descubrimientos aquí.</div>`;
+    afDiscNav(); return;
+  }
+  row.innerHTML=list.map(x=>{
+    const badge=x.top30_rank
+      ? `<span class="badge top">también está en tu ranking · #${x.top30_rank}</span>`
+      : `<span class="badge">descubrimiento social</span>`;
+    const who=x.supporters.slice(0,2).map(s=>esc(s.label)).join(", ")+
+      (x.supporters.length>2?` +${x.supporters.length-2}`:"");
+    return `<button class="af-card" data-mid="${x.movieId}"
+      onclick="afDiscOpen(${x.movieId})">
+      <span class="plate">${badge}${AF_PLATE}</span>
+      <span class="body">
+        <span class="t">${esc(x.title.replace(/\s*\(\d{4}\)\s*$/,""))}</span>
+        <span class="gs">${afGen3(x.genres)}</span>
+        <span class="sup"><b>${x.support_count}</b> de ${D.similar_users.length} vecinos ·
+          ★ ${x.neighbor_avg_rating.toFixed(2)} · soporte ${x.support_score.toFixed(3)}</span>
+        <span class="who">${who}</span>
+      </span></button>`;
+  }).join("");
+  afDiscNav();
+}
+function afDiscNav(){
+  const row=document.getElementById("afDiscRow");
+  const prev=document.getElementById("afDiscPrev"), next=document.getElementById("afDiscNext");
+  const max=Math.max(0,row.scrollWidth-row.clientWidth);
+  prev.disabled=row.scrollLeft<=2;
+  next.disabled=row.scrollLeft>=max-2;
+}
+function afDiscScroll(dir){
+  const row=document.getElementById("afDiscRow");
+  row.scrollBy({left:dir*Math.max(240,row.clientWidth*0.8),
+    behavior:REDUCED_MOTION.matches?"auto":"smooth"});
+  setTimeout(afDiscNav,320);
+}
+function afDiscOpen(mid){
+  const D=AF.data, x=(D.social_discoveries||[]).find(o=>o.movieId===mid);
+  if(!x) return;
+  document.getElementById("afSheet").innerHTML="";
+  if(AF.nodes.has("m:"+mid)){ afSelect("m:"+mid); return; }   // está en el rollo
+  const total=Math.max(1,Math.ceil(S.result.recommendations.length/S.PAGE));
+  const roll=x.top30_rank?Math.floor((x.top30_rank-1)/S.PAGE):null;
+  const sup=x.supporters.map(s=>
+    `<button class="af-row vi" onclick="afSelect('${s.id}')">${esc(s.label)}
+      <span class="rmeta">vecino #${s.neighbor_rank} · la calificó con
+      <b>${s.rating.toFixed(1)}</b></span></button>`).join("");
+  document.getElementById("afSheet").innerHTML=`
+    <div class="af-sheet">
+      <button class="x" onclick="afSheetClose()" aria-label="Cerrar ficha">✕</button>
+      <div class="eti">${x.top30_rank?`Tu top 30 · #${x.top30_rank}`:"Descubrimiento social"}</div>
+      <h4>${esc(x.title.replace(/\s*\(\d{4}\)\s*$/,""))}</h4>
+      <div class="met">${afGen3(x.genres)} · promedio ${x.avg_rating.toFixed(2)} ·
+        ${x.n_ratings.toLocaleString("es-CO")} votos</div>
+      <div class="af-stats" style="max-width:520px">
+        ${afStat("vecinos que la valoraron",`${x.support_count}`,true)}
+        ${afStat("nota media de ellos",x.neighbor_avg_rating.toFixed(2),true)}
+        ${afStat("soporte social",x.support_score.toFixed(3))}
+        ${afStat("score SVD tuyo",x.user_score.toFixed(2))}
+      </div>
+      <h5>Perfiles que la valoraron positivamente</h5>${sup}
+      ${roll!==null&&roll!==S.roll&&roll<total
+        ? `<button class="btn" style="margin-top:12px"
+            onclick="afGoRoll(${roll},${mid})">Ir al rollo ${roll+1} ▸</button>`
+        : `<p class="af-barnote">No pertenece a tu ranking actual, así que no tiene
+           nodo en el grafo: esta ficha no lo modifica.</p>`}
+    </div>`;
+}
+function afSheetClose(){ document.getElementById("afSheet").innerHTML=""; }
+async function afGoRoll(i,mid){
+  await afSetRoll(i);
+  if(AF.nodes.has("m:"+mid)) afSelect("m:"+mid);
+  afSheetClose();
 }
 
 /* ---------- descargar carnet como PNG ---------- */
