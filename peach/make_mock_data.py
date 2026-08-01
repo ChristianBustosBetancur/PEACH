@@ -242,7 +242,68 @@ def main():
         json.dump({"k": K, "n_movies": n, "lambda_reg_default": 0.1,
                    "source": "mock", "mock": True}, f)
 
+    # ----- artefactos de usuario (mapa de afinidades) -----
+    make_mock_users(Q, movie_ids)
+
     print(f"Artefactos mock generados en '{OUT}/': {n} películas, k={K}")
+
+
+N_MOCK_USERS = 600
+
+
+def make_mock_users(Q, movie_ids):
+    """Perfiles de usuario sintéticos con el MISMO formato que
+    export_user_artifacts(): U alineada con user_ids, conteos, varianza
+    por factor e índice CSR de ratings positivos (>= 4.0) cuyas columnas
+    son índices de filas de Q. Cada usuario 've' un subconjunto del
+    catálogo y califica según su afinidad latente + ruido, igual que
+    haría un usuario real de MovieLens."""
+    r = np.random.default_rng(77)
+    n_movies = Q.shape[0]
+    Qf = Q.astype(np.float64)
+
+    U = np.zeros((N_MOCK_USERS, K), dtype=np.float32)
+    counts = np.zeros(N_MOCK_USERS, dtype=np.int32)
+    indptr = [0]
+    cols_all, rx2_all = [], []
+
+    for u in range(N_MOCK_USERS):
+        # gusto = mezcla de 2-4 películas semilla (equivale a un usuario
+        # con un núcleo de preferencias) + ruido
+        seeds = r.choice(n_movies, size=int(r.integers(2, 5)), replace=False)
+        p = Qf[seeds].mean(axis=0) + r.normal(0, 0.12, K)
+        U[u] = p.astype(np.float32)
+
+        seen = r.choice(n_movies, size=int(r.integers(18, 60)), replace=False)
+        s = Qf[seen] @ p
+        lo, hi = s.min(), s.max()
+        base = 0.5 + 4.5 * (s - lo) / ((hi - lo) or 1.0)
+        noise = r.normal(0, 0.45, seen.size)
+        rat = np.clip(np.round((base + noise) * 2) / 2, 0.5, 5.0)
+        counts[u] = seen.size
+
+        pos = seen[rat >= 4.0]
+        pos_r = rat[rat >= 4.0]
+        order = np.argsort(pos)                      # columnas ordenadas
+        cols_all.append(pos[order].astype(np.int32))
+        rx2_all.append(np.rint(pos_r[order] * 2).astype(np.int8))
+        indptr.append(indptr[-1] + pos.size)
+
+    user_ids = np.arange(100001, 100001 + N_MOCK_USERS, dtype=np.int64)
+    factor_var = U.var(axis=0).astype(np.float32)
+
+    np.savez_compressed(
+        os.path.join(OUT, "user_factors.npz"),
+        U=U, user_ids=user_ids, rating_counts=counts, factor_var=factor_var,
+    )
+    np.save(os.path.join(OUT, "positive_indptr.npy"),
+            np.array(indptr, dtype=np.int64))
+    np.save(os.path.join(OUT, "positive_movie_cols.npy"),
+            np.concatenate(cols_all).astype(np.int32))
+    np.save(os.path.join(OUT, "positive_rating_x2.npy"),
+            np.concatenate(rx2_all).astype(np.int8))
+    print(f"  artefactos de usuario mock: {N_MOCK_USERS} perfiles, "
+          f"{indptr[-1]} ratings positivos")
 
 
 if __name__ == "__main__":
