@@ -27,35 +27,34 @@ El proyecto fue desarrollado en Python utilizando el conjunto de datos [MovieLen
 
 Sea $R$ la matriz dispersa usuario–película. La SVD truncada permite aproximarla mediante:
 
-$$
-R \approx U_k \Sigma_k V_k^{\top}.
-$$
+```math
+R \approx U_k \Sigma_k V_k^{\top}
+```
 
 La representación latente de las películas se define como:
-
-$$
-Q = \left(\Sigma_k V_k^{\top}\right)^{\top}.
-$$
+```math
+Q = \left(\Sigma_k V_k^{\top}\right)^{\top}
+```
 
 Para un usuario nuevo que ha calificado las películas del conjunto $\Omega_u$, su perfil latente se estima resolviendo:
 
-$$
+```math
 p_u =
-\operatorname*{arg\,min}_{p}
+\underset{p}{\mathrm{arg\,min}}
 \left(
-\left\lVert Q_{\Omega_u}p-r_{\Omega_u}\right\rVert_2^2
+\|Q_{\Omega_u}p-r_{\Omega_u}\|_2^2
 +
-\lambda\left\lVert p\right\rVert_2^2
-\right).
-$$
+\lambda\|p\|_2^2
+\right)
+```
 
-La regularización de Tikhonov garantiza una solución única y mejora la estabilidad numérica cuando el usuario dispone de pocas calificaciones.
+Para $\lambda>0$, la regularización de Tikhonov garantiza una solución única y mejora la estabilidad numérica cuando el usuario dispone de pocas calificaciones.
 
 Las películas se ordenan a partir de:
 
-$$
-\text{scores} = Qp_u.
-$$
+```math
+\mathrm{scores}=Qp_u
+```
 
 Estos *scores* se utilizan únicamente para construir el ranking. No representan probabilidades ni calificaciones en la escala original de MovieLens.
 
@@ -94,16 +93,12 @@ También contiene tres tipos de conexiones:
 
 La afinidad entre usuarios se calcula mediante similitud coseno:
 
-$$
+```math
 s_{\cos}(u,v)
 =
-\frac{
-p_u^{\top}p_v
-}{
-\left\lVert p_u\right\rVert_2
-\left\lVert p_v\right\rVert_2
-}.
-$$
+\frac{p_u^{\top}p_v}
+{\|p_u\|_2\|p_v\|_2}
+```
 
 Un valor mayor representa una mayor cercanía entre los perfiles latentes.
 
