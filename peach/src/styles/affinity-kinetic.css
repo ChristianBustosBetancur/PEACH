@@ -1,0 +1,119 @@
+.affinity-portal {
+  position:relative; display:flex; align-items:center; isolation:isolate; overflow:hidden;
+  width:100%; min-height:212px; margin:18px 0; padding:20px clamp(16px,3.2vw,46px);
+  border:1px solid #604479; background:#27133b; color:var(--cream); text-align:left;
+  cursor:pointer;
+}
+.affinity-portal strong {
+  position:relative; z-index:1; font:900 clamp(42px,7vw,108px)/.77 var(--f-display);
+  letter-spacing:-.09em; text-transform:uppercase; transition:transform .18s ease;
+}
+.affinity-portal strong span { color:var(--acid); }
+.affinity-portal:focus-visible { outline:3px solid var(--purple); outline-offset:4px; }
+.portal-art { position:absolute; inset:0 0 0 auto; width:70%; height:100%; overflow:visible; pointer-events:none; }
+.portal-panel { fill:#40205c; }
+.portal-panel-edge { fill:#1b0e2d; }
+.portal-print,.portal-branch { fill:none; stroke:#a176b3; stroke-width:1; opacity:.64; }
+.portal-network {
+  transform:translate(var(--portal-x,0),var(--portal-y,0)); transition:transform .35s ease-out;
+}
+.portal-arm { --filament:#b699fa; --terminal:var(--acid); }
+.portal-arm-accent { --filament:#63e6de; --terminal:#63e6de; }
+.portal-filament { stroke:var(--filament); fill:none; opacity:.7; stroke-width:1.1; }
+.portal-terminal { fill:var(--terminal); }
+.portal-core { animation:portal-core 6s ease-in-out infinite; animation-play-state:paused; }
+.portal-core-position { transform:scale(.83); transition:transform .17s ease; }
+.affinity-portal:is(:hover,:focus-visible) .portal-core-position { transform:scale(1); }
+.affinity-portal.portal-opening .portal-core-position { transform:scale(1.5); }
+.affinity-portal.portal-opening strong { transform:translateX(-6px); }
+.core-face { fill:var(--acid); }
+.core-side { fill:#7d960f; }
+.core-fold { fill:#dafa2e; }
+.core-register { fill:none; stroke:#40510b; stroke-width:1.2; }
+.portal-arrow {
+  position:absolute; top:11px; right:17px; z-index:1;
+  color:var(--acid); font:500 clamp(36px,5vw,70px)/1 var(--f-body);
+  transition:transform .2s ease;
+}
+.affinity-portal:is(:hover,:focus-visible) .portal-arrow { transform:translate(3px,-3px); }
+.kinetic-pulse {
+  fill:none; stroke-linecap:round; stroke-dasharray:.8 99.2; stroke-dashoffset:100;
+  animation:filament-travel 7s linear infinite; animation-delay:var(--pulse-delay);
+  animation-play-state:paused;
+}
+.portal-pulse { stroke:#fffbde; stroke-width:2.5; }
+.kinetic-visible .kinetic-pulse,.kinetic-visible .portal-core,
+.kinetic-visible .map-ambient { animation-play-state:running; }
+@keyframes filament-travel { from { stroke-dashoffset:100; } to { stroke-dashoffset:0; } }
+@keyframes portal-core { 50% { transform:rotate(-5deg) translateY(-3px); } }
+
+#sc-afinidades .af-stage { aspect-ratio:auto; min-height:0; background:#251337; }
+.af-map-viewport { overflow:clip; }
+#sc-afinidades .af-map-viewport #afSvg {
+  width:100%; height:auto; touch-action:none; cursor:grab; user-select:none;
+}
+#sc-afinidades #afSvg.is-dragging, #afSvg.is-dragging .af-node { cursor:grabbing; }
+#afSvg:focus-visible { outline:2px solid var(--acid); outline-offset:-3px; }
+.af-map-tools { grid-area:2 / 1; display:grid; gap:8px; }
+.af-map-actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.af-map-actions .af-btn { min-height:38px; }
+.af-map-actions .af-btn:disabled { opacity:.48; cursor:default; }
+.af-map-hint { font:11px var(--f-mono); color:var(--dim); margin-inline-start:4px; }
+.af-map-hint span:last-child { display:none; }
+@media (pointer:coarse) {
+  .af-map-hint span:first-child { display:none; }
+  .af-map-hint span:last-child { display:inline; }
+}
+.af-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.af-stage .af-legend {
+  position:static; padding:10px 12px; gap:6px 13px; border-top:1px solid var(--linea);
+  min-height:35px; background:#1a1028;
+}
+.af-legend .ln { border-color:#e5c79d; }
+.af-legend .ln.v { border-color:#b592ff; }
+.af-legend .ln.d { border-color:#5df2eb; }
+.af-edge,.map-pulse { fill:none; stroke-linecap:round; pointer-events:none; }
+.edge-user-movie { stroke:#e5c79d; }
+.edge-user-neighbor { stroke:#b592ff; }
+.edge-neighbor-movie { stroke:#5df2eb; }
+.af-edge.edge-user-movie { opacity:.50; }
+.af-edge.edge-user-neighbor { opacity:.67; }
+.af-edge.edge-neighbor-movie { opacity:0; stroke-dasharray:4 5; }
+.af-stage.has-sel .af-edge { opacity:.11; }
+.af-stage.has-sel .af-edge.edge-neighbor-movie { opacity:0; }
+.af-stage.has-sel .af-edge.on { opacity:1; }
+.map-pulse { opacity:0; stroke-width:3; }
+.kinetic-visible .map-pulse.is-moving { opacity:.92; }
+.map-ambient { animation:map-ambient 9s ease-in-out infinite; animation-play-state:paused; }
+@keyframes map-ambient { 50% { transform:translate(4px,-7px); opacity:.78; } }
+
+.node-hit { fill:transparent; }
+.film-shadow { fill:#9b7d81; }
+.film-face { fill:#f3dec3; }
+.film-groove { fill:none; stroke:#a78077; stroke-width:1; }
+.neighbor-side { fill:#277c91; }
+.neighbor-face { fill:#78e2e2; }
+.neighbor-fold { fill:#5bbec8; }
+.af-stage .af-node .af-core { transform:none; }
+.af-stage .af-node:hover .af-core,.af-node:focus-visible .af-core,
+.af-stage .af-node.sel .af-core { stroke:#fff1d9; stroke-width:3; }
+.af-node .af-ttl { fill:#ffeed9; font-size:17px; stroke:#26182d; stroke-width:5px; }
+.af-node .node-code { font-size:18px; }
+.af-stage.has-sel .af-node { opacity:.29; }
+.af-stage.has-sel .af-node:is(.sel,.rel,:focus-visible) { opacity:1; }
+#afTitle:focus { outline:none; }
+
+@media (max-width:900px) {
+  .af-map-tools { grid-area:auto; }
+  .af-stage.is-zoomed .af-node text.af-ttl { display:block; }
+}
+@media (max-width:600px) {
+  .affinity-portal { min-height:260px; align-items:flex-start; padding-top:25px; }
+  .affinity-portal strong { font-size:clamp(34px,11.5vw,65px); }
+  .portal-art { inset:auto 50% 1px auto; transform:translateX(50%); width:123%; height:153px; }
+  .portal-arrow { top:13px; right:12px; }
+  .af-stage:not(.is-zoomed) .af-edge { vector-effect:none; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .kinetic-pulse { display:none; }
+}

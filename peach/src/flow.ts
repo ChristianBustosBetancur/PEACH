@@ -60,7 +60,7 @@ export async function loadBlock(){
     b.className="mcard"; b.type="button"; b.dataset.id=String(m.movieId);
     if(S.selected.has(m.movieId)) b.classList.add("sel");
     b.setAttribute("aria-pressed", String(S.selected.has(m.movieId)));
-    b.innerHTML=`<span class="check">✓</span>
+    b.innerHTML=`<span class="check" aria-hidden="true">✓</span>
       <span class="t">${esc(m.title)}</span>
       <span class="g">${esc(m.genres.split("|").slice(0,3).join(" · "))}</span>`;
     b.onclick=()=>toggleMovie(m,b);
@@ -85,7 +85,7 @@ function updateSelCount(){
 }
 
 /* ---------- calificación con medias estrellas ---------- */
-const STAR_PATH='<svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.6 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"/></svg>';
+const STAR_PATH='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.6 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"/></svg>';
 export function goRate(){
   const list=byId("rateList"); list.innerHTML="";
   const pend=[...S.selected.values()].filter(m=>!S.expand.on||!S.ratings.has(m.movieId));
@@ -133,6 +133,8 @@ function updateRateGate(){
   const all=[...S.selected.keys()].every(id=>S.ratings.has(id));
   const btn=byId<HTMLButtonElement>("btnToGenres");
   const pending=[...S.selected.keys()].filter(id=>!S.ratings.has(id)).length;
+  const completed = S.selected.size ? (S.selected.size-pending)/S.selected.size : 0;
+  byId("rateTrack").style.setProperty("--completed",String(completed));
   byId("rateProgress").textContent=pending ? `Faltan ${pending} por calificar` : "Todas las películas calificadas";
   btn.disabled=!all;
   byId("errRate").classList.toggle("on",false);
@@ -143,9 +145,9 @@ function updateRateGate(){
     return;
   }
   btn.textContent="Continuar →";
-  btn.onclick=()=>show("sc-generos",1);
+  btn.onclick=()=>show("sc-generos");
   if(all){ prepGenresScene("Sala A · paso 3 de 3",
-    "Hasta 5. Definen tu identidad cinéfila — la capa explicativa sobre el resultado matemático. Puedes saltarlo.",false); }
+    "Elige hasta cinco géneros para tu carnet. También puedes saltarte este paso.",false); }
 }
 
 /* ---------- imagen representativa por género (SVG inline, hereda color) ---------- */
@@ -270,8 +272,7 @@ export function afRenderGate(){
     btn.style.display="none";
     gate.classList.add("on");
     byId("afGateText").textContent=
-      S.af.reason||"El mapa de afinidades requiere los artefactos de usuario "+
-      "(user_factors.npz y el índice de ratings positivos).";
+      "Este catálogo no incluye las valoraciones necesarias para comparar perfiles.";
     byId("afGateBar").style.setProperty("--w","0%");
     byId("afGateCount").textContent="No disponible en este servidor";
     byId("afGateBtn").style.display="none";

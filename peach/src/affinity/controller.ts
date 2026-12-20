@@ -23,8 +23,12 @@ export function afReset(){
   S.expand={on:false,target:0}; S.pendingAffinity=false;
   AF.nodes.clear(); AF.edges=[]; AF.data=null;
   S.af.tab={movie:0,user:0};
+  byId<HTMLButtonElement>("afDossier").disabled = true;
   const n=byId("afNodes");
   if(n){ n.innerHTML=""; byId("afEdges").innerHTML="";
+         byId("afPulses").innerHTML="";
+         byId("afNodeList").innerHTML="";
+         byId("afClear").hidden=true;
          byId("afDiscRow").innerHTML="";
          byId("afSheet").innerHTML="";
          byId("afDisc").hidden=true; }
@@ -35,6 +39,7 @@ export async function openAffinity(){
   if(S.ratings.size<afMinR()){ startExpand(); return; }
   S.resScroll=window.scrollY;
   show("sc-afinidades");
+  byId("afTitle").focus({preventScroll:true});
   afSyncRolls();
   document.addEventListener("keydown",afKey);
   await afLoadRoll();
@@ -44,12 +49,16 @@ export function afBack(){
   document.removeEventListener("keydown",afKey);
   show("sc-resultado",1);
   window.scrollTo({top:S.resScroll||0});
+  byId("afOpenBtn").focus({preventScroll:true});
 }
 export function afRetry(){ afLoadRoll(); }
 async function afLoadRoll(){
   if (!S.result) return;
   const version = ++requestVersion;
   const roll = S.roll;
+  const dossier = byId<HTMLButtonElement>("afDossier");
+  dossier.disabled = true;
+  byId("dossierAccessStatus").textContent = "";
   const load=byId("afLoad"), err=byId("afErr");
   err.classList.remove("on");
   const sig=afRatingsSig();
@@ -87,15 +96,14 @@ async function afLoadRoll(){
   afHeader();
   afRenderDiscoveries();
   afSelect(null);
+  dossier.disabled = false;
 }
 function afHeader(){
   const D=afData();
   byId("afEyebrow").textContent=
-    `Mapa de afinidades · ${D.n_nodes} nodos · ${D.metric_label}`;
+    `Rollo ${D.current_user.roll_index+1}`;
   byId("afLede").textContent=
-    `Tú en el centro, los ${D.similar_users.length} perfiles más cercanos a tu vector `+
-    `latente cerca del centro y las ${D.movies.length} películas del rollo `+
-    `${D.current_user.roll_index+1} alrededor. Selecciona un nodo para ver el detalle.`;
+    "Explora tu rollo y descubre cuáles de esas películas también les gustaron a tus vecinos.";
 }
 
 /* ---------- selector de rollo ---------- */
