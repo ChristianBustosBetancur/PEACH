@@ -110,7 +110,12 @@ A(sd.every(x=>x.support_count===x.supporters.length&&x.support_count>=1),
 A(sd.every(x=>x.supporters.every(s=>s.rating>=4)),"todo respaldo es un rating observado ≥ 4.0");
 A(sd.every(x=>Number.isFinite(x.support_score)&&Number.isFinite(x.user_score)&&
   Number.isFinite(x.neighbor_avg_rating)),"sin NaN/Infinity en los descubrimientos");
-const key=x=>[-x.support_count,-x.support_score,-x.user_score,-x.n_ratings,x.movieId];
+// The model orders by unrounded support. Rebuild it from the observed votes
+// so two equal display values do not invoke the wrong tie-breaker.
+const alpha=new Map(D.similar_users.map(u=>[u.userId,Math.max(0,u.metric_value)]));
+const alphaTotal=[...alpha.values()].reduce((sum,value)=>sum+value,0)||1;
+const support=x=>x.supporters.reduce((sum,s)=>sum+(alpha.get(s.userId)/alphaTotal)*((s.rating-3)/2),0);
+const key=x=>[-x.support_count,-support(x),-x.user_score,-x.n_ratings,x.movieId];
 let ordOK=true;
 for(let i=1;i<sd.length;i++){
   const a=key(sd[i-1]), b=key(sd[i]);
