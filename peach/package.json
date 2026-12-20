@@ -11,6 +11,9 @@
     "test": "node tests/smoke_affinity.mjs && node tests/smoke_affinity_panels.mjs"
   },
   "dependencies": {
+    "@fontsource/archivo": "5.3.1",
+    "@pdf-lib/fontkit": "1.1.1",
+    "pdf-lib": "1.17.1",
     "three": "0.183.2"
   },
   "devDependencies": {

@@ -82,49 +82,10 @@ function afCompare(mine: Taste[],theirs: Taste[],label: string){
 export function afPanelEmpty(){
   const D=afData();
   afSwap(
-    afHead("Panel contextual","Explora tu vecindad latente",
-      `${D.n_nodes} nodos · ${D.metric_label} · rollo ${D.current_user.roll_index+1}`,
-      afStat("tu perfil",`1 <small>· ${D.current_user.n_ratings} notas</small>`)+
-      afStat("vecinos",`${D.similar_users.length} <small>· ${D.mock?"demo":"reales"}</small>`,true)+
-      afStat("películas",`${D.movies.length} <small>· del rollo</small>`)+
-      afStat("métrica",`${D.metric==="cosine"?"coseno":"mahal."}`,true))+
+    afHead("Rollo "+(D.current_user.roll_index+1), "Explora tus afinidades", "",
+      afStat("usuarios afines",D.similar_users.length,true)+afStat("películas del rollo",D.movies.length))+
     `<div class="af-pbody">
-      <h5>Cómo se lee el mapa</h5>
-      <div class="af-block">
-        <span class="bh">Centro · tú</span>
-        Tu perfil latente p<sub>u</sub>, estimado con el mismo ridge que genera
-        tus recomendaciones.
-      </div>
-      <div class="af-block social">
-        <span class="bh">Anillo interior · ${D.similar_users.length} vecinos latentes</span>
-        Los perfiles ${D.mock?"de demostración":"reales de MovieLens"} más cercanos
-        a p<sub>u</sub>. Al tocarlos verás su perfil de gustos, en qué coinciden
-        contigo y qué les gustó que tú aún no calificaste.
-      </div>
-      <div class="af-block model">
-        <span class="bh">Anillo exterior · ${D.movies.length} películas</span>
-        Las del rollo ${D.current_user.roll_index+1}, en su orden del ranking. Al
-        tocarlas se abre su evidencia: posición, afinidad, score SVD, películas
-        tuyas latentemente parecidas y vecinos que las calificaron.
-      </div>
-      <h5>Las líneas</h5>
-      <ul>
-        <li><span class="vi">Violeta continua</span> · cercanía entre tu perfil y
-          un vecino en el espacio de U<sub>k</sub>.</li>
-        <li><b>Ámbar</b> · afinidad relativa de una película dentro de tu ranking;
-          el grosor la refleja.</li>
-        <li><span class="vi">Punteada</span> · un vecino calificó esa película con
-          <b>4.0 o más</b>. Es un rating observado, no una predicción.</li>
-      </ul>
-      <h5>${esc(D.metric_label)}</h5>
-      <p class="dim">${D.metric==="cosine"
-        ? "Mide el ángulo entre tu vector latente y el de cada usuario: 1.0 es "+
-          "misma dirección de gustos, 0 es sin relación. No depende de cuánto "+
-          "califique cada quien, solo de hacia dónde apuntan sus preferencias."
-        : "Distancia entre vectores latentes ponderando cada factor por su "+
-          "varianza: más bajo es más cercano. Los factores poco variables pesan más."}</p>
-      <p class="dim" style="margin-top:10px">Toca cualquier nodo — o recórrelos con
-      Tab y Enter. Escape limpia la selección.</p>
+      <p>Selecciona una película o un perfil para explorar sus detalles. Las líneas punteadas indican una nota de 4 o más.</p>
     </div>`);
 }
 function afMovieLink(mid: number,title: string){
@@ -157,7 +118,6 @@ function afPanelMovie(m: AffinityMovie){
     afStat("afinidad relativa", m.afinidad_relativa!=null
       ? `${m.afinidad_relativa.toFixed(1)}<small>%</small>`
       : `<small>no aplica</small>`)+
-    afStat("score SVD", m.score.toFixed(2))+
     afStat("promedio global", `${m.avg_rating.toFixed(2)}<small> ★</small>`)+
     afStat("votos", m.n_ratings.toLocaleString("es-CO")));
   const resumen=`
@@ -168,7 +128,6 @@ function afPanelMovie(m: AffinityMovie){
       <li>Afinidad relativa: ${m.afinidad_relativa!=null
         ? `<b>${m.afinidad_relativa.toFixed(1)}%</b> dentro del ranking`
         : `<span class="dim">no aplica en este modo</span>`}</li>
-      <li>Score SVD (q·p<sub>u</sub>): <b>${m.score.toFixed(2)}</b></li>
       <li>Géneros: ${esc(m.genres.split("|").join(", "))}</li>
       <li>Promedio global: <b>${m.avg_rating.toFixed(2)}</b> ·
         ${m.n_ratings.toLocaleString("es-CO")} votos</li>
@@ -177,26 +136,22 @@ function afPanelMovie(m: AffinityMovie){
     probabilidad ni una nota predicha.</p>`;
   const porque=`
     <h5 style="margin-top:0">¿Por qué te la recomendamos?</h5>
-    <div class="af-block model"><span class="bh">Evidencia del modelo</span>
+    <div class="af-block model"><span class="bh">En tu selección</span>
       Ocupa la posición <b>#${m.rank}</b> del ranking${m.afinidad_relativa!=null
         ? ` y presenta una afinidad relativa de <b>${m.afinidad_relativa.toFixed(1)}%</b>`
-        : ""}. Score SVD ${m.score.toFixed(2)} = q·p<sub>u</sub>, el mismo valor con
-      el que se ordenó tu rollo.</div>
+        : ""}.</div>
     <div class="af-block"><span class="bh">Películas tuyas relacionadas</span>
       ${m.similar_known.length
-        ? `Comparte patrones latentes con películas que calificaste positivamente:<br>`+
+        ? `Se parece a películas que calificaste positivamente:<br>`+
           m.similar_known.map(s=>
-            `${afMovieLink(s.movieId,s.title)} — tu nota <b>${s.your_rating.toFixed(1)}</b>
-             <span class="rmeta" style="display:inline">· similitud latente
-             ${s.sim.toFixed(3)}</span>`).join("<br>")
-        : `<span class="dim">No encontramos películas tuyas cercanas a esta en el
-           espacio latente.</span>`}</div>
+            `${afMovieLink(s.movieId,s.title)} — tu nota <b>${s.your_rating.toFixed(1)}</b>`).join("<br>")
+        : `<span class="dim">No encontramos películas similares entre las que calificaste positivamente.</span>`}</div>
     <div class="af-block"><span class="bh">Coincidencia con tu perfil de gustos</span>
       ${(m.taste_matches||[]).length
         ? `Coincide con ${m.taste_matches.length===1?"uno":m.taste_matches.length===2?"dos":m.taste_matches.length}
            de tus géneros con mayor peso: `+
           m.taste_matches.map(t=>`<b>${esc(t.genre)}</b> (${t.user_weight.toFixed(1)}%)`).join(" y ")+
-          `. Es una descripción de tu evidencia positiva, no una descomposición del score.`
+          `.`
         : `<span class="dim">Sus géneros no están entre los cinco de mayor peso en
            tu perfil.</span>`}</div>`;
   const vecinos=`
@@ -205,10 +160,9 @@ function afPanelMovie(m: AffinityMovie){
           const r=u.roll_likes.find(x=>x.movieId===m.movieId)!.rating;
           return `<button class="af-row vi" data-action="afSelect" data-arg0="${u.id}">${esc(u.label)}
             <span class="rmeta">vecino #${u.neighbor_rank} · la calificó con
-            <b>${r.toFixed(1)}</b> · ${esc(D.metric_label.toLowerCase())}
-            ${u.metric_value.toFixed(4)}</span></button>`;}).join("")+
-        `<p class="af-barnote">Ratings observados en el dataset, no predicciones.</p>`
-      : `<div class="af-empty">Ninguno de tus cinco vecinos latentes tiene una
+            <b>${r.toFixed(1)}</b></span></button>`;}).join("")+
+        `<p class="af-barnote">Notas registradas por estos perfiles.</p>`
+      : `<div class="af-empty">Ninguno de tus vecinos tiene una
          valoración positiva observada para esta película. La ausencia de dato no
          significa rechazo.</div>`}`;
   afSwap(head+afTabs("movie",["Resumen","Por qué","Vecinos"])+
@@ -221,13 +175,10 @@ function afPanelMovie(m: AffinityMovie){
 /* ---------- vecino: Resumen · En común · Descubrir ---------- */
 function afPanelUser(u: Neighbor){
   const D=afData();
-  const conf=D.metric_better==="higher"?"más alto = más cerca":"más bajo = más cerca";
   const head=afHead(
-    `Vecino latente #${u.neighbor_rank}${D.mock?" · demo":""}`,
+    `Perfil afín #${u.neighbor_rank}`,
     esc(u.label),
-    `${esc(D.metric_label)} · ${conf}`,
-    afStat(D.metric==="cosine"?"similitud coseno":"distancia mahal.",
-      u.metric_value.toFixed(4),true)+
+    "",
     afStat("vecino", `#${u.neighbor_rank}<small> de ${D.similar_users.length}</small>`,true)+
     afStat("calificaciones", u.rating_counts.toLocaleString("es-CO"))+
     afStat("positivas ≥ 4.0", u.n_positive.toLocaleString("es-CO")));
@@ -290,11 +241,8 @@ function afPanelUser(u: Neighbor){
 /* ---------- tú ---------- */
 function afPanelMe(me: CurrentUser){
   const D=afData();
-  const head=afHead("Tu perfil latente", esc(me.label),
-    `${me.n_ratings} calificaciones · k=${me.k} · λ=${me.lambda_reg}`,
+  const head=afHead("Tu perfil", esc(me.label), "",
     afStat("calificaciones", me.n_ratings)+
-    afStat("dimensión k", me.k)+
-    afStat("lambda", me.lambda_reg)+
     afStat("rollo", `${me.roll_index+1}<small> de ${Math.max(1,Math.ceil(
       (S.result?.recommendations.length ?? 0)/S.PAGE))}</small>`));
   const src=me.taste_profile_source==="positive_ratings"
@@ -308,18 +256,10 @@ function afPanelMe(me: CurrentUser){
          (los cinco géneros de mayor peso; la distribución completa suma 100 %).</p>`
       : `<div class="af-empty">Todavía no hay evidencia suficiente para estimar
          tu perfil de gustos.</div>`}
-    <h5>Configuración</h5>
-    <ul>
-      <li>Métrica de vecinos: <b>${esc(D.metric_label)}</b>
-        <span class="af-tag">${D.metric}</span></li>
-      <li>Perfil estimado con ridge sobre ${me.n_ratings} calificaciones y
-        comparado contra las filas de U<sub>k</sub>.</li>
-    </ul>
-    <h5>Tus vecinos latentes</h5>
+    <h5>Usuarios afines</h5>
     ${D.similar_users.map(u=>
       `<button class="af-row vi" data-action="afSelect" data-arg0="${u.id}">${esc(u.label)}
-        <span class="rmeta">#${u.neighbor_rank} · ${esc(D.metric_label.toLowerCase())}
-        <b>${u.metric_value.toFixed(4)}</b> ·
+        <span class="rmeta">#${u.neighbor_rank} ·
         ${u.rating_counts.toLocaleString("es-CO")} calificaciones</span></button>`).join("")}
     <h5>Tu rollo actual · ${D.movies.length} películas</h5>
     ${D.movies.map(m=>afMovieRow(m.movieId,m.title,

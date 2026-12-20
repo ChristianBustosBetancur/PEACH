@@ -66,12 +66,13 @@ Estos *scores* se utilizan únicamente para construir el ranking. No representan
 - 👤 Incorporación de usuarios con tres calificaciones para el ranking y cinco para el mapa.
 - 🎞️ Ranking de hasta 30 películas.
 - 🎲 Presentación de recomendaciones en rollos de diez.
-- 🪪 Identidad cinéfila con carnet descargable.
+- 🪪 Identidad cinéfila con diez ediciones coleccionables del carnet y descarga en PNG.
 - 📊 Perfil de gustos por géneros.
 - 🤝 Búsqueda de usuarios afines.
 - ⭐ Evidencia social basada en las calificaciones registradas por los usuarios afines.
 - 🔎 Descubrimientos sociales.
-- 🕸️ Mapa de Afinidades.
+- 🕸️ Mapa de Afinidades interactivo, con arrastre, zoom y navegación por teclado.
+- 📖 Dossier de afinidades en tres ediciones, con vista previa, póster PNG y PDF A4.
 
 ---
 
@@ -105,6 +106,8 @@ Un valor mayor representa una mayor cercanía entre los perfiles latentes.
 El código también incluye una distancia de Mahalanobis diagonal como métrica alternativa. En este caso, una distancia menor representa una mayor afinidad. La ejecución documentada del proyecto utiliza similitud coseno.
 
 El mapa no modifica el ranking ni funciona como un segundo recomendador. Su objetivo es mostrar qué relaciones latentes y qué valoraciones registradas acompañan cada recomendación.
+
+Desde el mapa puedes abrir el dossier del rollo activo y elegir entre **Kinetic Archive**, **Printed Connections** y **Chromatic Signal**. El póster reúne el mapa completo y las recomendaciones. El PDF añade la comparación de perfiles, la matriz de notas observadas y las coincidencias de género y de películas. Los vecinos se identifican por su posición dentro del mapa.
 
 ---
 
@@ -187,7 +190,7 @@ El [notebook principal](notebooks/PEACHSistemaRecomendacion.ipynb) puede ejecuta
 
 ### 🚦 Estado actual
 
-- **Demostración.** La aplicación web se ha comprobado con FastAPI y los artefactos sintéticos incluidos en el repositorio, que contienen 147 películas y se identifican en la interfaz como **Datos de demostración**.
+- **Demostración comprobada.** Se verificó el flujo de escritorio y móvil con FastAPI y los artefactos sintéticos versionados de 147 películas y 600 perfiles. La interfaz los identifica como **Datos de demostración**. La comprobación incluye el mapa, el carnet y las exportaciones PNG y PDF de las tres ediciones del dossier.
 - **MovieLens 32M.** La evaluación académica se conserva en los notebooks. Queda pendiente validar la aplicación web de extremo a extremo con los artefactos completos de MovieLens 32M, incluidos los del Mapa de Afinidades.
 
 Consulta el [estado del proyecto](STATUS.md) y la [arquitectura](docs/ARQUITECTURA.md) para los detalles de implementación y publicación.

@@ -3,30 +3,20 @@ import { byId, show, esc, REDUCED_MOTION } from "./dom";
 import { S } from "./state";
 import { afRenderGate, afMinR } from "./flow";
 import { openAffinity, afSyncRolls } from "./affinity/controller";
+import { showCarnet } from "./ticket";
 export function renderResult(){
   if (!S.result) return;
   const id=S.result.identity;
-  byId("cName").textContent=id.name||S.name;
-  byId("cIdentity").textContent=id.identity;
-  byId("cDesc").textContent=id.description;
-  const gbox=byId("cGenres"); gbox.innerHTML="";
-  (id.favorite_genres||[]).forEach(g=>{
-    const s=document.createElement("span"); s.className="stamp g"; s.textContent=g;
-    gbox.appendChild(s); });
-  const tbox=byId("cTags"); tbox.innerHTML="";
-  (id.top_tags||[]).slice(0,6).forEach(t=>{
-    const s=document.createElement("span"); s.className="stamp"; s.textContent=t;
-    tbox.appendChild(s); });
-  byId("cSerial").textContent=
-    `Nº ${String(S.seed).slice(0,6)} · k=${S.result.meta.k} · λ=${S.result.meta.lambda_reg}`;
   byId("rolloMax").textContent=
     String(Math.max(1,Math.ceil(S.result.recommendations.length/S.PAGE)));
   byId("rolloMode").textContent=
-    S.mode==="svd"?"ranking SVD personalizado":
+    S.mode==="svd"?"selección personalizada":
     S.mode==="genres"?"top por géneros":"cartelera global";
   byId("finBox").classList.remove("on");
   byId("rolloActions").style.display="";
   renderRoll(); afRenderGate(); show("sc-resultado");
+  showCarnet({ name: id.name || S.name, identity: id.identity, description: id.description,
+    genres: id.favorite_genres || [] });
   if(S.pendingAffinity){          // venía de ampliar el perfil: ese era el destino
     S.pendingAffinity=false;
     if(S.ratings.size>=afMinR()) openAffinity();
@@ -46,7 +36,6 @@ export function selectFilm(id: number) {
   const movie = movies[index];
   const rank = S.roll*S.PAGE + index + 1;
   const stats = [
-    [S.mode === "svd" ? "Score SVD" : "Score del ranking", movie.score == null ? null : format.format(movie.score)],
     ["Afinidad relativa", movie.afinidad_relativa == null ? null : affinityLabel(movie)],
     ["Media del catálogo", format.format(movie.avg_rating) + "/5"],
     ["Calificaciones", format.format(movie.n_ratings)],

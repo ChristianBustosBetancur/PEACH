@@ -2,6 +2,9 @@ import "./styles/base.css";
 import "./styles/scenes.css";
 import "./styles/cover.css";
 import "./styles/affinity.css";
+import "./styles/affinity-kinetic.css";
+import "./styles/dossier.css";
+import "./styles/journey.css";
 import { API } from "./api";
 import { byId, show } from "./dom";
 import { S } from "./state";
@@ -11,7 +14,11 @@ import * as affinity from "./affinity/controller";
 import * as discoveries from "./affinity/discoveries";
 import { afSelect } from "./affinity/graph";
 import { afTab } from "./affinity/details";
-import { downloadCarnet } from "./ticket";
+import { activateAffinityPortal, installAffinityMotion } from "./affinity/kinetic";
+import { installAffinityViewport } from "./affinity/viewport";
+import { AF } from "./affinity/model";
+import { installJourneyArt } from "./journey";
+import { downloadCarnet, installCarnet } from "./ticket";
 
 type Action = (a?: string, b?: string) => unknown;
 const actions: Record<string, Action> = {
@@ -23,9 +30,12 @@ const actions: Record<string, Action> = {
   goRate: () => flow.goRate(),
   show: view => { if (view) show(view, true); },
   project: () => flow.project(),
-  openAffinity: () => affinity.openAffinity(),
+  openAffinity: () => activateAffinityPortal(affinity.openAffinity),
   downloadCarnet: () => downloadCarnet(),
-  restart: () => flow.restart(),
+  restart: () => {
+    resetAffinityViewport();
+    flow.restart();
+  },
   startExpand: extra => flow.startExpand(extra ? Number(extra) : undefined),
   nextRoll: () => results.nextRoll(),
   selectFilm: id => results.selectFilm(Number(id)),
@@ -74,14 +84,10 @@ async function boot() {
     S.PAGE = config.page_size;
     S.MAXROLLS = config.max_rounds;
     S.minPersonalRatings = config.min_onboarding_ratings ?? 3;
-    S.sourceMock = S.demo || config.mock;
-    S.source = S.sourceMock ? "Datos de demostración" : (config.source || "Catálogo del servidor");
-    byId("dataSource").textContent = S.source;
-    byId("demoTag").classList.toggle("on", S.sourceMock);
+    byId("demoTag").classList.toggle("on", S.demo || config.mock);
     byId("personalMinimum").textContent = String(S.minPersonalRatings);
     byId("selectionMinimum").textContent = String(S.minPersonalRatings);
     S.af.available = config.affinity_map?.available !== false;
-    S.af.reason = config.affinity_map?.reason ?? "";
     S.af.metric = config.affinity_map?.metric ?? "cosine";
     S.af.minRatings = config.affinity_map?.min_ratings ?? 5;
     enter.disabled = false;
@@ -92,6 +98,25 @@ async function boot() {
 
 byId("retryConfig").addEventListener("click", () => void boot());
 byId("minimumHelp").addEventListener("click", () => byId<HTMLDialogElement>("methodDialog").showModal());
+byId<HTMLButtonElement>("afDossier").addEventListener("click", async event => {
+  const button = event.currentTarget as HTMLButtonElement;
+  const data = AF.data;
+  if (button.disabled || !data || data.current_user.roll_index !== S.roll) return;
+  try {
+    const { openDossier } = await import("./dossier/dialog");
+    if (!button.disabled && data===AF.data && data.current_user.roll_index===S.roll &&
+      byId("sc-afinidades").classList.contains("on")) {
+      await openDossier({data,identity:S.result?.identity.identity,mode:S.result?.meta.mode});
+    }
+  } catch {
+    byId("dossierAccessStatus").textContent = "No se pudo abrir el dossier. Inténtalo de nuevo.";
+  }
+});
+installCarnet();
+installAffinityMotion();
+installJourneyArt();
+discoveries.installDiscoveryNavigation();
+const resetAffinityViewport = installAffinityViewport();
 void boot();
 
 if ("IntersectionObserver" in window) {

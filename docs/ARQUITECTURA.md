@@ -7,6 +7,8 @@ peach/
   server/api.py       API, carga e inferencia FastAPI/NumPy
   src/                Presentación, estado y contratos TypeScript
     affinity/         Solicitudes, grafo, fichas y descubrimientos
+    dossier/          Composición editorial, vista previa y exportación
+    tickets/          Ediciones y composición del carnet
     styles/           Identidad, cartelera, portada y mapa
   training/           Exportador y generador de artefactos de demo
   artifacts/          Artefactos sintéticos versionados
@@ -15,9 +17,9 @@ peach/
 
 ## Flujo y contratos
 
-Vite sirve `index.html` e inicia los módulos. `src/flow.ts` controla la incorporación y las peticiones de recomendación. `src/results.ts` pagina el ranking recibido y `src/ticket.ts` exporta el carnet a PNG. `src/state.ts` conserva la sesión en memoria. El modo `?demo=1` es optativo y su cliente se carga aparte. Los fallos del servidor muestran un reintento.
+Vite sirve `index.html` e inicia los módulos. `src/flow.ts` controla la incorporación y las peticiones de recomendación. `src/results.ts` pagina el ranking recibido y `src/state.ts` conserva la sesión en memoria. El modo `?demo=1` es optativo y su cliente se carga aparte. Los fallos del servidor muestran un reintento.
 
-La escena Three.js se carga cuando la portada entra en pantalla. El cartel fijo se obtuvo de la misma geometría y permite continuar sin WebGL. El mapa permanece en SVG para conservar la legibilidad, el foco y una lista alternativa de nodos.
+La escena Three.js se carga cuando la portada entra en pantalla. El cartel fijo se obtuvo de la misma geometría y permite continuar sin WebGL. Las salas, el portal y el mapa usan SVG y CSS. El mapa ajusta el encuadre mediante su `viewBox` y ofrece un recorrido por teclado y una lista alternativa de nodos.
 
 | Ruta | Propósito |
 | --- | --- |
@@ -27,6 +29,12 @@ La escena Three.js se carga cuando la portada entra en pantalla. El cartel fijo 
 | `POST /api/affinity-graph` | Hasta cinco vecinos, películas del rollo, perfiles y respaldo social. Requiere cinco notas válidas y los artefactos de usuarios. |
 
 La API conserva la validación histórica de al menos una nota para SVD. La política de interfaz usa tres para el primer rollo. El mínimo de cinco del mapa es independiente y se anuncia en la configuración. Al refinar el perfil se vuelve a pedir el ranking usando todas las notas. Cambiar de rollo recorre el ranking vigente y reutiliza los vecinos mientras las notas y la métrica se mantengan.
+
+## Publicaciones del usuario
+
+`src/ticket.ts` controla las diez ediciones del carnet. La vista y la descarga PNG usan el mismo lienzo, compuesto con arte WebP local y los datos del perfil.
+
+`src/dossier/` compone cada edición a partir de la respuesta del mapa para el rollo activo. La vista previa SVG, el póster PNG y el PDF comparten la composición. El documento se genera en el navegador con el mapa completo, independientemente del zoom y de la selección. La matriz deriva de las aristas sociales con notas observadas de 4 o más. El PDF usa A4 horizontal, conserva texto seleccionable y trazos vectoriales, y carga su generador solo al pedir la descarga.
 
 ## Artefactos
 

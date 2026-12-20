@@ -124,6 +124,8 @@ for(let i=1;i<sd.length;i++){
 A(ordOK,"orden determinista: vecinos → soporte → score → popularidad → movieId");
 const cards=d.querySelectorAll("#afDiscRow .af-card");
 A(cards.length===sd.length&&cards.length>=1,`carrusel con ${cards.length} tarjetas`);
+A([...cards].every((card,i)=>card.querySelectorAll(".support-strip .positive").length===sd[i].support_count),
+  "las marcas del carrusel corresponden al respaldo observado");
 A([...cards].every(c=>/vecinos/.test(c.textContent)&&/★/.test(c.textContent)),
   "las tarjetas muestran soporte y nota media de los vecinos");
 const inTop=[...cards].filter(c=>/también está en tu ranking/.test(c.textContent)).length;
