@@ -8,7 +8,7 @@ Se recalcula todo a mano desde los artefactos y se compara con la respuesta.
 """
 import numpy as np
 from fastapi.testclient import TestClient
-import app as A
+from server import api as A
 
 SKIP = ("(no genres listed)", "IMAX")
 ok = [0, 0]
@@ -37,6 +37,9 @@ def taste(pairs, meta):
 
 with TestClient(A.app) as c:
     M, U = A.MODEL, A.USERS
+    cfg = c.get("/api/config").json()
+    check(cfg["min_onboarding_ratings"] == 3 and cfg["affinity_map"]["min_ratings"] == 5,
+          "el contrato distingue incorporación (3) y mapa (5)")
     ob = c.get("/api/onboarding/movies?offset=0&limit=10&seed=11").json()["movies"]
     R = {str(ob[i]["movieId"]): [5, 4.5, 4, 4.5, 3, 4, 5, 3.5, 4.5, 2][i]
          for i in range(10)}
@@ -47,6 +50,30 @@ with TestClient(A.app) as c:
     body = {"name": "CJ", "ratings": R, "roll": top[:10], "roll_index": 0,
             "top": top, "top_ids": [t["movieId"] for t in top]}
     d = c.post("/api/affinity-graph", json=body).json()
+
+    # Comparar la solución ridge con una formulación aumentada por mínimos cuadrados.
+    q = M.Q.astype(np.float64)
+    seen = [M.movie_id_to_col[int(mid)] for mid in R]
+    design = np.vstack((q[seen], np.sqrt(0.1) * np.eye(M.k)))
+    rhs = np.r_[list(R.values()), np.zeros(M.k)]
+    p = np.linalg.lstsq(design, rhs, rcond=None)[0]
+    scores = q @ p
+    eligible = np.setdiff1d(np.arange(len(q)), seen)
+    sorted_cols = sorted(eligible, key=lambda col: scores[col], reverse=True)
+    hi, lo = scores[sorted_cols[0]], scores[sorted_cols[-1]]
+    check([r["movieId"] for r in rec] == [int(M.movie_ids[i]) for i in sorted_cols[:30]],
+          "ranking de 30 por q·p a partir del sistema aumentado")
+    check(all(abs(row["score"] - scores[col]) <= .00501 and
+              abs(row["afinidad_relativa"] - 100 * (scores[col] - lo) / (hi - lo)) <= .05001
+              for row, col in zip(rec, sorted_cols[:30])),
+          "scores y afinidad min–max usan todo el catálogo candidato")
+    one = dict(list(R.items())[:1])
+    four = dict(list(R.items())[:4])
+    check(c.post("/api/recommend", json={"mode": "svd", "ratings": one}).status_code == 200,
+          "/api/recommend conserva compatibilidad con una calificación")
+    check(c.post("/api/recommend", json={"mode": "svd", "ratings": {}}).status_code == 400 and
+          c.post("/api/affinity-graph", json={**body, "ratings": four}).status_code == 400,
+          "sin notas se rechaza SVD y con cuatro notas se rechaza el mapa")
 
     # --- perfil de gustos del usuario ---
     mine = taste([(int(k), v) for k, v in R.items() if v >= 4.0], M.meta)

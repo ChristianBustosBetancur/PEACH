@@ -1,9 +1,9 @@
 import {JSDOM} from "jsdom";
-import fs from "node:fs";
+import { smokeHtml } from "./smoke-html.mjs";
 
-const html=fs.readFileSync("static/index.html","utf8");
+const html=await smokeHtml();
 const errs=[];
-const dom=new JSDOM(html,{runScripts:"dangerously",url:"http://localhost/",
+const dom=new JSDOM(html,{runScripts:"dangerously",url:"http://localhost/?demo=1",
   pretendToBeVisual:true,
   beforeParse(w){
     w.matchMedia=q=>({matches:false,addEventListener(){},removeEventListener(){},addListener(){},removeListener(){}});
@@ -15,16 +15,15 @@ const dom=new JSDOM(html,{runScripts:"dangerously",url:"http://localhost/",
   }});
 const w=dom.window, d=w.document, $=id=>d.getElementById(id);
 w.HTMLElement.prototype.scrollIntoView=function(){};
-const G=w.eval("({S,Demo,AF,show,enterCinema,chooseMode,goRate,setRating,project,"+
-  "renderResult,renderRoll,nextRoll,acceptRoll,restart,openAffinity,afBack,afSelect,"+
-  "afSetRoll,startExpand,finishExpand,afKey,afRenderGate,downloadCarnet,loadBlock,toggleMovie})");
+const G=w;
+G.S.seed=2186;
 const A=(c,m)=>{ if(!c){console.error("FALLO:",m);process.exitCode=1;} else console.log("ok ·",m); };
 const tick=(ms=40)=>new Promise(r=>setTimeout(r,ms));
 await tick(60);
 
 /* ---------- flujo original intacto ---------- */
 A($("sc-portada").classList.contains("on"),"portada activa");
-A(G.S.demo===true,"modo demo sin backend");
+A(G.S.demo===true,"modo demo explícito");
 $("userName").value="CJ"; G.enterCinema(); G.chooseMode("svd"); await tick(80);
 A(d.querySelectorAll(".mcard").length===10,"cartelera de 10");
 const pick=n=>[...d.querySelectorAll(".mcard")].filter(b=>!b.classList.contains("sel")).slice(0,n).forEach(b=>b.click());
@@ -33,7 +32,7 @@ G.goRate(); await tick();
 [...G.S.selected.keys()].forEach((id,i)=>G.setRating(id,[5,4.5,4][i]));
 A(G.S.ratings.size===3,"3 calificaciones");
 G.show("sc-generos"); [...d.querySelectorAll(".gcard")].slice(0,2).forEach(b=>b.click());
-await G.project(); await tick(2300);
+await G.project(); await tick(100);
 A($("sc-resultado").classList.contains("on"),"resultado tras proyectar");
 A($("cIdentity").textContent.length>0,"identidad: "+$("cIdentity").textContent);
 A(d.querySelectorAll("#recGrid .rec").length===10,"rollo de 10 recomendaciones");
@@ -62,7 +61,7 @@ A(ratedBefore.every(([id,v])=>G.S.ratings.get(id)===v),"se conservaron las notas
 A(G.S.name===nameBefore&&JSON.stringify(G.S.genres)===JSON.stringify(genresBefore),
   "nombre y géneros conservados");
 A($("btnToGenres").textContent.includes("mapa de afinidades"),"botón lleva al mapa");
-$("btnToGenres").click(); await tick(2400);
+$("btnToGenres").click(); await tick(100);
 A($("sc-afinidades").classList.contains("on"),"el mapa se abre automáticamente");
 
 /* ---------- grafo ---------- */
@@ -138,7 +137,7 @@ A(G.AF.data.movies[0].rank===1&&G.S.af.byRoll[0],"vuelta al rollo 1 desde caché
 /* ---------- ida y vuelta al resultado ---------- */
 G.afBack(); await tick();
 A($("sc-resultado").classList.contains("on"),"volver al resultado");
-A($("afOpenBtn").style.display!=="none"||G.S.ratings.size>=5,"botón del mapa visible con 5 ratings");
+A($("afOpenBtn").style.display!=="none","botón del mapa visible con 5 ratings");
 A(d.querySelectorAll("#recGrid .rec").length===10&&$("cIdentity").textContent.length>0,
   "carnet y recomendaciones intactos");
 await G.openAffinity(); await tick();
@@ -153,3 +152,4 @@ A($("sc-portada").classList.contains("on")&&G.S.af.sig===null&&G.S.af.sel===null
 A(d.querySelectorAll("#afNodes .af-node").length===0,"grafo limpiado al reiniciar");
 A(errs.length===0,"sin errores de consola: "+(errs[0]||"ninguno"));
 console.log(process.exitCode?"\n✗ con fallos":"\n✓ smoke del mapa de afinidades en verde");
+dom.window.close();
