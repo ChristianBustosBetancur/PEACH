@@ -2,6 +2,7 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.ruff_cache/
 .coverage
 htmlcov/
 
@@ -14,9 +15,18 @@ env/
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+
+# Datasets y artefactos locales. artifacts/ contiene solo la demo versionada.
+artifacts-real/
+ml-32m/
+ml-32m.zip
 
 # Node.js
 node_modules/
+dist/
+.vercel/
 npm-debug.log*
 
 # Editores

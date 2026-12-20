@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PEACH — El cine a tu manera</title>
+<meta name="theme-color" content="#1b151d">
+</head>
+<body>
+
+<header>
+  <div class="marquee">
+    <button class="logo" type="button" data-action="restart" aria-label="PEACH, volver al inicio"><i aria-hidden="true"></i>PEACH</button>
+    <span class="demo-tag" id="demoTag">Datos de demostración</span>
+    <button class="btn ghost" id="minimumHelp" type="button">El método</button>
+    <div class="frames" id="frames" aria-label="Progreso">
+      <div class="frame" data-s="0"></div><div class="frame" data-s="1"></div>
+      <div class="frame" data-s="2"></div><div class="frame" data-s="3"></div>
+    </div>
+  </div>
+</header>
+
+<main id="contenido">
+
+<!-- ══════════ ESCENA 0 · PORTADA ══════════ -->
+<section class="scene hero" id="sc-portada">
+  <div class="cover">
+    <div class="cover-cut" aria-hidden="true"></div>
+    <h1><span>El cine</span> <span>a tu</span> <span>manera.</span></h1>
+    <div class="sculpture" id="sculpture" role="img" aria-label="Escultura de cerámica, tejido, metal y laca con módulos entrelazados"></div>
+    <div class="sculpture-controls" aria-label="Controles de la escultura" hidden id="sculptureControls">
+      <button id="rotate" type="button">Girar <span aria-hidden="true">↻</span></button>
+      <button id="explode" type="button" aria-pressed="false">Separar piezas <span aria-hidden="true">↗</span></button>
+    </div>
+  </div>
+  <div class="home-dock">
+    <p>Califica las películas que ya viste.<br>Descubre qué ver después.</p>
+    <form class="enter-row" id="enterForm">
+      <label for="userName">Tu nombre</label>
+      <input type="text" id="userName" maxlength="30" autocomplete="off" aria-describedby="errName">
+      <button class="btn" type="submit" id="btnEnter" disabled>Entrar a la sala <span aria-hidden="true">↗</span></button>
+      <div class="err" id="errName" role="alert">Escribe tu nombre para entrar.</div>
+    </form>
+    <div class="config-error" id="configError" hidden role="status">
+      No se pudo conectar con el recomendador.
+      <button class="btn ghost" type="button" id="retryConfig">Reintentar</button>
+      <a class="btn ghost" href="?demo=1">Abrir demostración</a>
+    </div>
+  </div>
+</section>
+
+<dialog id="methodDialog" aria-labelledby="methodTitle">
+  <form method="dialog"><button class="btn" aria-label="Cerrar">Cerrar</button></form>
+  <h2 id="methodTitle">El método</h2>
+  <p>La sala personalizada pide tres calificaciones. Con cinco puedes comparar tu perfil con los vecinos del mapa.</p>
+  <p>PEACH calcula tu perfil mediante mínimos cuadrados regularizados sobre factores obtenidos por SVD truncada. El score ordena el catálogo. La afinidad relativa es una reescala de ese score.</p>
+</dialog>
+
+<!-- ══════════ ESCENA 1 · ELEGIR SALA (MODO) ══════════ -->
+<section class="scene" id="sc-modo">
+  <div class="sc-head">
+    <div class="eyebrow">Función de esta noche</div>
+    <h2>Elige tu <em>sala</em>, <span id="modoName"></span></h2>
+    <p>Tres formas de arrancar en frío. Cada una alimenta el modelo de manera distinta.</p>
+  </div>
+  <div class="salas">
+    <button class="sala" data-action="chooseMode" data-arg0="svd">
+      <span class="tag">SALA A</span>
+      <h3>Lo que ya vi</h3>
+      <p>Elige películas que conozcas y califícalas para obtener un ranking personal.</p>
+    </button>
+    <button class="sala" data-action="chooseMode" data-arg0="genres">
+      <span class="tag">SALA B</span>
+      <h3>Mis géneros</h3>
+      <p>Elige hasta cinco géneros y descubre lo mejor valorado en cada uno.</p>
+    </button>
+    <button class="sala" data-action="chooseMode" data-arg0="global">
+      <span class="tag">SALA C</span>
+      <h3>Sorpréndeme</h3>
+      <p>Explora la cartelera global por popularidad y valoración media.</p>
+    </button>
+  </div>
+</section>
+
+<!-- ══════════ ESCENA 2A · SELECCIONAR VISTAS ══════════ -->
+<section class="scene" id="sc-vistas">
+  <div class="sc-head">
+    <div class="eyebrow">Sala A · paso 1 de 3</div>
+    <h2>¿Cuáles has <em>visto</em>?</h2>
+    <p>Marca al menos <span id="personalMinimum">3</span> para tu selección personalizada. Con cinco notas podrás abrir el mapa de afinidades.</p>
+  </div>
+  <div class="af-expand" id="afExpandBanner"></div>
+  <div class="toolbar selection-strip">
+    <span class="counter">Seleccionadas: <b id="selCount">0</b> · mínimo <span id="selectionMinimum">3</span></span>
+    <span class="counter" id="blockInfo" role="status"></span>
+  </div>
+  <div class="grid" id="movieGrid"></div>
+  <div class="blockrow">
+    <button class="btn ghost" id="btnMore" data-action="loadBlock">Otro bloque de 10 ↻</button>
+    <button class="btn" id="btnToRate" data-action="goRate" disabled>Calificar seleccionadas →</button>
+  </div>
+</section>
+
+<!-- ══════════ ESCENA 2B · CALIFICAR ══════════ -->
+<section class="scene" id="sc-calificar">
+  <div class="sc-head">
+    <div class="eyebrow">Sala A · paso 2 de 3</div>
+    <h2>Ponles <em>nota</em></h2>
+    <p>Pon una nota entre 0,5 y 5. Puedes elegir medias estrellas.</p>
+  </div>
+  <div class="af-expand" id="afExpandBanner2"></div>
+  <div class="rate-progress" id="rateProgress" role="status"></div>
+  <div class="rate-list" id="rateList"></div>
+  <div class="blockrow">
+    <button class="btn ghost" data-action="show" data-arg0="sc-vistas" data-arg1="1">← Volver a la cartelera</button>
+    <button class="btn" id="btnToGenres" disabled>Continuar →</button>
+  </div>
+  <div class="err" id="errRate">Califica todas las películas seleccionadas para continuar.</div>
+</section>
+
+<!-- ══════════ ESCENA 2C · GÉNEROS ══════════ -->
+<section class="scene" id="sc-generos">
+  <div class="sc-head">
+    <div class="eyebrow" id="genEyebrow">Sala A · paso 3 de 3</div>
+    <h2>Tus <em>géneros</em></h2>
+    <p id="genLede">Hasta 5. Definen tu identidad cinéfila — la capa explicativa
+    sobre el resultado matemático.</p>
+  </div>
+  <div class="toolbar"><span class="counter">Elegidos: <b id="genCount">0</b> / 5</span></div>
+  <div class="chips" id="genreChips"></div>
+  <div class="blockrow">
+    <button class="btn" id="btnProject" data-action="project">Proyectar recomendaciones ▸</button>
+    <button class="btn ghost" id="btnSkipGenres" data-action="project">Saltar este paso</button>
+  </div>
+  <div class="err" id="errGen">Elige al menos un género para continuar.</div>
+</section>
+
+<!-- ══════════ ESCENA 3 · REVELANDO ══════════ -->
+<section class="scene" id="sc-revelando">
+  <div class="revealing">
+    <div class="reel" aria-hidden="true">
+      <i style="--a:0deg"></i><i style="--a:72deg"></i><i style="--a:144deg"></i>
+      <i style="--a:216deg"></i><i style="--a:288deg"></i>
+    </div>
+    <h2>Revelando tu <em>fotograma</em></h2>
+    <div class="step" id="revealStep" role="status">Preparando tu selección…</div>
+    <div class="blockrow" id="recommendError" hidden>
+      <button class="btn" data-action="project">Reintentar</button>
+      <button class="btn ghost" data-action="show" data-arg0="sc-modo">Volver a las salas</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ ESCENA 4 · RESULTADO ══════════ -->
+<section class="scene" id="sc-resultado">
+  <div class="result-head">
+    <h2>Tu rollo.</h2>
+    <div id="resultRolls" class="roll-picker" aria-label="Rollo de recomendaciones"></div>
+    <div class="result-links">
+      <a class="btn ghost" href="#carnet">Ver carnet ↓</a>
+      <button class="btn ghost" id="afOpenBtn" style="display:none" data-action="openAffinity">Ver afinidades ↗</button>
+    </div>
+  </div>
+  <div class="rollo-head">
+    <span>Rollo <b id="rolloNum">1</b> de <b id="rolloMax">3</b> · <span id="rolloMode"></span></span>
+  </div>
+  <div class="roll-layout">
+    <article class="film-feature" id="filmFeature" aria-live="polite"></article>
+    <div class="roll-index">
+      <div class="index-head"><span>Puesto / película</span><span id="rollMeasure"></span></div>
+      <div class="recs" id="recGrid"></div>
+    </div>
+  </div>
+  <div class="rollo-actions" id="rolloActions">
+    <button class="btn ghost" id="btnNextRoll" data-action="nextRoll">Siguiente rollo →</button>
+    <button class="btn" data-action="acceptRoll">Elegir este rollo ✓</button>
+  </div>
+  <div class="fin" id="finBox">
+    <p>Elegiste este rollo.</p>
+    <div class="blockrow">
+      <button class="btn" data-action="restart">Empezar de nuevo</button>
+      <button class="btn ghost" data-action="reopenRolls">Seguir explorando rollos</button>
+    </div>
+  </div>
+  <div class="identity-section">
+  <div class="carnet" id="carnet">
+    <div class="carnet-inner">
+      <div class="who">Carnet de cinéfilo · <b id="cName"></b></div>
+      <h3 id="cIdentity"></h3>
+      <p class="desc" id="cDesc"></p>
+      <div class="row" id="cGenres"></div>
+      <div class="row" id="cTags"></div>
+    </div>
+    <div class="serial" id="cSerial"></div>
+  </div>
+  <div class="carnet-actions">
+    <button class="btn violet" data-action="downloadCarnet">Descargar carnet ⭳</button>
+    <button class="btn ghost" data-action="restart">Nueva función ↺</button>
+  </div>
+
+  <!-- desbloqueo del mapa de afinidades (menos de 5 calificaciones) -->
+  <div class="af-gate" id="afGate">
+    <h4>Desbloquea tu <em>mapa de afinidades</em></h4>
+    <p id="afGateText"></p>
+    <div class="bar"><i id="afGateBar"></i></div>
+    <div class="cnt" id="afGateCount"></div>
+    <button class="btn" id="afGateBtn" data-action="startExpand"></button>
+  </div>
+
+  </div>
+</section>
+
+<!-- ══════════ ESCENA 5 · MAPA DE AFINIDADES ══════════ -->
+<section class="scene" id="sc-afinidades">
+ <div class="af-breakout">
+  <div class="af-shell">
+  <div class="af-top">
+    <button class="af-btn" data-action="afBack">← Volver al resultado</button>
+    <button class="af-btn" data-action="startExpand" data-arg0="3">Refinar mi perfil ✦</button>
+    <div class="af-rolls" id="afRolls" role="group" aria-label="Rollo activo"></div>
+  </div>
+  <div class="sc-head">
+    <div class="eyebrow" id="afEyebrow">Mapa de afinidades</div>
+    <h2>Afinidades.</h2>
+    <p id="afLede"></p>
+  </div>
+  <div class="af-grid">
+    <div class="af-stage" id="afStage">
+      <svg id="afSvg" viewBox="0 0 1040 800" role="group"
+           aria-label="Grafo de afinidades. Tab recorre los nodos, Enter o Espacio selecciona, Escape limpia la selección."
+          >
+        <path class="map-cut" d="M0 0H160L95 225L127 267L0 445ZM1040 800H740L834 723L899 749L1040 630Z" aria-hidden="true"/>
+        <g id="afEdges"></g>
+        <g id="afNodes"></g>
+      </svg>
+      <div class="af-legend" id="afLegend"></div>
+      <div class="af-state" id="afLoad"><div class="reel" style="width:54px;height:54px"></div>
+        <p>Comparando tu perfil latente con los usuarios del dataset…</p></div>
+      <div class="af-state" id="afErr"><p id="afErrMsg"></p>
+        <button class="btn ghost" data-action="afRetry">Reintentar ↺</button></div>
+      <span class="af-sr" id="afStatus" aria-live="polite"></span>
+    </div>
+    <details class="af-node-list"><summary>Explorar nodos en una lista</summary><div id="afNodeList"></div></details>
+    <aside class="af-panel" id="afPanel"></aside>
+  </div>
+  <p class="af-note" id="afNote"></p>
+
+  <section class="af-disc" id="afDisc" hidden>
+    <div class="af-disc-head">
+      <div>
+        <h3>Descubrimientos sociales</h3>
+        <p>Películas valoradas positivamente por tus vecinos latentes que tú
+          todavía no has calificado. No modifican tu ranking principal.</p>
+      </div>
+      <div class="af-disc-nav">
+        <button id="afDiscPrev" data-action="afDiscScroll" data-arg0="-1" aria-label="Anteriores">‹</button>
+        <button id="afDiscNext" data-action="afDiscScroll" data-arg0="1" aria-label="Siguientes">›</button>
+      </div>
+    </div>
+    <div class="af-disc-row" id="afDiscRow"></div>
+    <div id="afSheet"></div>
+  </section>
+  </div>
+ </div>
+</section>
+
+</main>
+
+
+<footer>
+  <div class="wrap">
+    <span>Peach — proyecto de Álgebra Lineal Aplicada</span>
+    <span><b>SVD truncada</b> · <span id="dataSource">mínimos cuadrados regularizados</span></span>
+  </div>
+</footer>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
