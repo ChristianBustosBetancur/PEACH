@@ -1,9 +1,9 @@
 import {JSDOM} from "jsdom";
-import fs from "node:fs";
+import { smokeHtml } from "./smoke-html.mjs";
 
-const html=fs.readFileSync("static/index.html","utf8");
+const html=await smokeHtml();
 const errs=[], calls=[];
-const dom=new JSDOM(html,{runScripts:"dangerously",url:"http://localhost/",
+const dom=new JSDOM(html,{runScripts:"dangerously",url:"http://localhost/?demo=1",
   pretendToBeVisual:true,
   beforeParse(w){
     w.matchMedia=q=>({matches:false,addEventListener(){},removeEventListener(){},addListener(){},removeListener(){}});
@@ -25,8 +25,8 @@ w.Element.prototype.scrollBy=function(o){
 const A=(c,m)=>{ if(!c){console.error("FALLO:",m);process.exitCode=1;} else console.log("ok ·",m); };
 const tick=(ms=40)=>new Promise(r=>setTimeout(r,ms));
 await tick(60);
-const G=w.eval("({S,AF,show,enterCinema,chooseMode,goRate,setRating,project,openAffinity,"+
-  "afSelect,afSetRoll,afTab,afDiscOpen,afGoRoll,afSheetClose,afDiscNav,Demo})");
+const G=w;
+G.S.seed=2186;
 
 /* ---------- llegar al mapa con 6 calificaciones ---------- */
 $("userName").value="CJ"; G.enterCinema(); G.chooseMode("svd"); await tick(80);
@@ -34,9 +34,10 @@ $("userName").value="CJ"; G.enterCinema(); G.chooseMode("svd"); await tick(80);
 G.goRate(); await tick();
 [...G.S.selected.keys()].forEach((id,i)=>G.setRating(id,[5,4.5,4,4.5,3,4][i]));
 G.show("sc-generos"); [...d.querySelectorAll(".gcard")].slice(0,1).forEach(b=>b.click());
-await G.project(); await tick(2400);
+await G.project(); await tick(100);
 await G.openAffinity(); await tick(120);
 const D=G.AF.data;
+const initialRanking=G.S.result.recommendations.map(r=>r.movieId).join(",");
 A(D.n_nodes===16&&d.querySelectorAll("#afNodes .af-node").length===16,"16 nodos intactos");
 
 /* ---------- perfil de gustos ---------- */
@@ -109,7 +110,12 @@ A(sd.every(x=>x.support_count===x.supporters.length&&x.support_count>=1),
 A(sd.every(x=>x.supporters.every(s=>s.rating>=4)),"todo respaldo es un rating observado ≥ 4.0");
 A(sd.every(x=>Number.isFinite(x.support_score)&&Number.isFinite(x.user_score)&&
   Number.isFinite(x.neighbor_avg_rating)),"sin NaN/Infinity en los descubrimientos");
-const key=x=>[-x.support_count,-x.support_score,-x.user_score,-x.n_ratings,x.movieId];
+// The model orders by unrounded support. Rebuild it from the observed votes
+// so two equal display values do not invoke the wrong tie-breaker.
+const alpha=new Map(D.similar_users.map(u=>[u.userId,Math.max(0,u.metric_value)]));
+const alphaTotal=[...alpha.values()].reduce((sum,value)=>sum+value,0)||1;
+const support=x=>x.supporters.reduce((sum,s)=>sum+(alpha.get(s.userId)/alphaTotal)*((s.rating-3)/2),0);
+const key=x=>[-x.support_count,-support(x),-x.user_score,-x.n_ratings,x.movieId];
 let ordOK=true;
 for(let i=1;i<sd.length;i++){
   const a=key(sd[i-1]), b=key(sd[i]);
@@ -198,8 +204,7 @@ A(!/NaN|undefined|Infinity/.test($("afPanel").textContent),"panel sin NaN/undefi
   A(row.__lastBehavior==="smooth","con movimiento normal el desplazamiento es suave");
   A(calls.length===callsC,"las flechas no generan peticiones");
   // prefers-reduced-motion: reduce → desplazamiento inmediato
-  const mq=w.eval("REDUCED_MOTION");
-  const orig=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(mq),"matches");
+  const mq=G.REDUCED_MOTION;
   Object.defineProperty(mq,"matches",{value:true,configurable:true});
   next.click(); await tick(340);
   A(row.__lastBehavior==="auto",
@@ -213,7 +218,7 @@ A(G.AF.data.similar_users.length===5&&
   JSON.stringify(G.AF.data.similar_users.map(u=>u.userId))===JSON.stringify(D.similar_users.map(u=>u.userId))&&
   G.AF.data.similar_users.every(u=>/^Usuario demo #\d$/.test(u.label)),
   "los 5 vecinos no cambiaron tras navegar entre rollos y siguen etiquetados como demo");
-const recIds=G.S.result.recommendations.map(r=>r.movieId).join(",");
-A(recIds===G.S.result.recommendations.map(r=>r.movieId).join(","),"ranking principal sin cambios");
+A(initialRanking===G.S.result.recommendations.map(r=>r.movieId).join(","),"ranking principal sin cambios");
 A(errs.length===0,"sin errores de consola: "+(errs[0]||"ninguno"));
 console.log(process.exitCode?"\n✗ con fallos":"\n✓ pruebas de la ampliación explicativa en verde");
+dom.window.close();
